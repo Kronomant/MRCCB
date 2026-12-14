@@ -98,7 +98,8 @@ O objeto `Atendimento` agora inclui o campo `prontuarioNumber` para refletir o n
 - `reunionId`: `number`
 - `date`: `string` (YYYY-MM-DD)
 - `aprovedValue`: `boolean`
-- `value`: `number`
+- `value`: `number` — Valor em espécie
+- `cardValue`: `number` — Valor em cartão (zero para registros antigos)
 - `foodBasketQuantity`: `number`
 - `onlyClothes`: `boolean`
 - `emergency`: `boolean`
@@ -107,6 +108,11 @@ O objeto `Atendimento` agora inclui o campo `prontuarioNumber` para refletir o n
 
 Validação (Zod): todos os campos são validados em `src/renderer/src/schemas/atendimentoSchema.ts`.
 Persistência: o campo `prontuarioNumber` é salvo na tabela `atendimentos`.
+
+As reuniões criadas a partir desta versão usam campos separados para espécie e cartão nos
+atendimentos. Reuniões existentes preservam o campo único e seus valores históricos.
+O valor inicial da reunião é informado em espécie. Os totais da assistência somam espécie e
+cartão; a auditoria, o saldo e o relatório de fechamento do caixa usam somente espécie.
 
 ---
 

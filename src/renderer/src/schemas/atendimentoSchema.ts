@@ -20,6 +20,7 @@ export const atendimentoSchema = z.object({
   ministerio: z.boolean().default(false),
   roupas: z.boolean().default(false),
   clothesValue: z.number().min(0, 'Valor de roupas deve ser maior ou igual a zero').default(0),
+  cardValue: z.number().min(0, 'Valor em cartão deve ser maior ou igual a zero').default(0),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional()
 })

@@ -35,6 +35,7 @@ type CollectionItem = { label: string; value: string }
 interface ReunionRecordFormProps {
   prontuarioError?: string | null
   isClosed?: boolean
+  splitPayments?: boolean
   record: RecordType
   prontuarioSearch: string
   isNewProntuario: boolean
@@ -51,6 +52,7 @@ interface ReunionRecordFormProps {
 export const ReunionRecordForm = ({
   prontuarioError,
   isClosed = false,
+  splitPayments = false,
   record,
   prontuarioSearch,
   isNewProntuario,
@@ -144,10 +146,18 @@ export const ReunionRecordForm = ({
 
       <SimpleGrid columns={2} gap={3} alignItems="start">
         <CurrencyInput
-          label="Valor"
+          label={splitPayments ? 'Valor em espécie' : 'Valor'}
           value={record.valor}
           onChange={(val) => onRecordChange({ valor: val })}
         />
+
+        {splitPayments && (
+          <CurrencyInput
+            label="Valor em cartão"
+            value={record.valorCartao ?? 0}
+            onChange={(val) => onRecordChange({ valorCartao: val })}
+          />
+        )}
 
         {isClosed && (
           <CurrencyInput

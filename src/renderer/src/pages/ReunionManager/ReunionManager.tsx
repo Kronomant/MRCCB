@@ -221,7 +221,7 @@ const ReunionManagerView = (props: ReunionManagerViewProps) => {
                   control={control}
                   render={({ field }) => (
                     <CurrencyInput
-                      label="Valor da reunião"
+                      label={selectedReunion.id === 0 || selectedReunion.splitPayments ? 'Valor da reunião em espécie' : 'Valor da reunião'}
                       disabled={!canEdit}
                       value={field.value}
                       onChange={field.onChange}

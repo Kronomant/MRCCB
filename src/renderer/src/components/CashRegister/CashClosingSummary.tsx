@@ -57,7 +57,7 @@ export const CashClosingSummary: React.FC<CashClosingSummaryProps> = ({
           <Text fontSize="xs" fontWeight="bold" color="fg.muted" mb={1} textTransform="uppercase">Saídas</Text>
           <Stack gap={1}>
             <Flex justify="space-between">
-              <Text fontSize="sm">Total de Atendimentos</Text>
+              <Text fontSize="sm">Atendimentos em espécie</Text>
               <Text fontSize="sm">R$ {totalAttendances.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</Text>
             </Flex>
             {totalBasketsValue > 0 && (

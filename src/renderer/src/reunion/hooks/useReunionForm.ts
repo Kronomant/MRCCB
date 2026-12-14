@@ -12,6 +12,7 @@ const defaultRecord: RecordType = {
   ministerio: false,
   roupas: false,
   valor: 0,
+  valorCartao: 0,
   valorRoupas: 0,
   cestas: 0,
   labels: [],

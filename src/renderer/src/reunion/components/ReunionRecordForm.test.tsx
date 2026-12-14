@@ -22,6 +22,19 @@ const defaultProps = {
 };
 
 describe('ReunionRecordForm', () => {
+  it('separa espécie e cartão nas novas reuniões e mantém o campo único nas antigas', () => {
+    const onRecordChange = vi.fn();
+    const record = makeRecord({ valor: 150.5, valorCartao: 80.25 });
+    const { rerender } = render(<ReunionRecordForm {...defaultProps} record={record} splitPayments onRecordChange={onRecordChange} />);
+    expect(screen.getByLabelText('Valor em espécie')).toBeDefined();
+    const card = screen.getByLabelText('Valor em cartão') as HTMLInputElement;
+    expect(card.value).toBe('80.25');
+    fireEvent.change(card, { target: { value: '92.75' } });
+    expect(onRecordChange).toHaveBeenCalledWith({ valorCartao: 92.75 });
+    rerender(<ReunionRecordForm {...defaultProps} record={record} />);
+    expect(screen.queryByLabelText('Valor em cartão')).toBeNull();
+    expect(screen.getByLabelText('Valor')).toBeDefined();
+  });
   it('mostra roupas apenas na reunião finalizada e preserva o valor ao reabrir', () => {
     const record = makeRecord({ valorRoupas: 45.75, roupas: false, labels: [] });
     const { rerender } = render(<ReunionRecordForm {...defaultProps} record={record} isClosed />);

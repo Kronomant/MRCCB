@@ -2,6 +2,8 @@ import { Box, Flex, SimpleGrid, Text, Progress, Stack } from '@chakra-ui/react'
 
 type Summary = {
   totalGasto: number
+  totalEspecie?: number
+  totalCartao?: number
   totalAtribuido: number
   entregues: number
   atendimentos: number
@@ -38,9 +40,15 @@ export const ReunionSummaryCards = ({ summary, isClosed, reunion }: ReunionSumma
       <Stack gap={1}>
         <Detail label="Atendimentos" value={String(summary.atendimentos)} />
         <Detail label="Cestas" value={String(summary.cestas)} />
-        <Detail label="Valor atribuído" value={money(summary.totalAtribuido)} />
+        <Detail label={reunion?.splitPayments ? 'Valor atribuído em espécie' : 'Valor atribuído'} value={money(summary.totalAtribuido)} />
       </Stack>
       <Stack gap={1}>
+        {reunion?.splitPayments && (
+          <>
+            <Detail label="Espécie" value={money(summary.totalEspecie ?? 0)} />
+            <Detail label="Cartão" value={money(summary.totalCartao ?? 0)} />
+          </>
+        )}
         <Detail label="Valor dos atendimentos" value={money(summary.totalGasto)} />
         <Detail label="Valor das cestas" value={money(basketTotal)} />
         <Flex justify="space-between" gap={2} fontSize="sm">

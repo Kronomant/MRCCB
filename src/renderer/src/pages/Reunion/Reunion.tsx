@@ -109,6 +109,7 @@ export const Reunion = () => {
           open={form.drawerOpen}
           panel={
             <ReunionAttendanceDrawer
+              splitPayments={data.reunion?.splitPayments}
               isSaving={form.isSaving}
               isDirty={form.isDirty}
               saveError={form.saveError}
@@ -225,6 +226,7 @@ export const Reunion = () => {
               <Flex w="100%" flex="1" minH="0">
                 <Flex w="100%" h="100%" position="relative" overflow="hidden">
                   <ReunionAttendanceTable
+                    splitPayments={data.reunion?.splitPayments}
                     filteredRecords={table.filteredRecords}
                     error={data.loadError}
                     onRetry={data.retry}
@@ -259,6 +261,7 @@ export const Reunion = () => {
                 reunionStatus={data.reunionStatus}
                 summary={{
                   totalGasto: data.summary.totalGasto,
+                  totalEspecie: data.summary.totalEspecie,
                   cestas: data.summary.cestas,
                   atendimentos: data.summary.atendimentos
                 }}

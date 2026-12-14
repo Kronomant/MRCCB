@@ -16,6 +16,7 @@ interface ReunionAttendanceTableProps {
   onClearFilters?: () => void
   onAddRecord?: () => void
   isClosed: boolean
+  splitPayments?: boolean
   drawerOpen: boolean
   onViewRecord: (record: RecordType) => void
   onDeleteRecord: (id: number) => void
@@ -32,6 +33,7 @@ export const ReunionAttendanceTable = ({
   filteredRecords,
   isLoading,
   isClosed,
+  splitPayments = false,
   drawerOpen,
   onViewRecord,
   onDeleteRecord,
@@ -53,11 +55,18 @@ export const ReunionAttendanceTable = ({
       )
     },
     {
-      header: 'Valor (R$)',
+      header: splitPayments ? 'Espécie (R$)' : 'Valor (R$)',
       accessor: 'valor',
       customRender: (row: RecordType) =>
         new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(row.valor)
     },
+    ...(splitPayments
+      ? [{
+          header: 'Cartão (R$)',
+          customRender: (row: RecordType) =>
+            new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(row.valorCartao ?? 0)
+        }]
+      : []),
     { header: 'Cestas', accessor: 'cestas' },
     {
       header: 'Características',

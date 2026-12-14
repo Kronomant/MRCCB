@@ -169,7 +169,7 @@ export const ProntuarioDetail: React.FC<ProntuarioDetailProps> = ({
     return status !== 'entregue' && status !== 'devolvido'
   }).length
 
-  const valorTotalRecebido = atendimentos.reduce((total, a) => total + (a.value || 0), 0)
+  const valorTotalRecebido = atendimentos.reduce((total, a) => total + (a.value || 0) + (a.cardValue ?? 0), 0)
 
   return (
     <DialogRoot open={open} onOpenChange={(e) => !e.open && onClose()} size="lg" placement="center">
@@ -409,7 +409,7 @@ export const ProntuarioDetail: React.FC<ProntuarioDetailProps> = ({
                                   </Table.Cell>
                                   <Table.Cell fontSize="xs" whiteSpace="nowrap">#{atendimento.reunionId}</Table.Cell>
                                   <Table.Cell fontSize="xs" whiteSpace="nowrap">
-                                    {atendimento.value ? formatCurrency(atendimento.value) : '-'}
+                                    {atendimento.value || atendimento.cardValue ? formatCurrency(atendimento.value + (atendimento.cardValue ?? 0)) : '-'}
                                   </Table.Cell>
                                   <Table.Cell fontSize="xs">{atendimento.foodBasketQuantity || '-'}</Table.Cell>
                                   <Table.Cell fontSize="xs" whiteSpace="nowrap">

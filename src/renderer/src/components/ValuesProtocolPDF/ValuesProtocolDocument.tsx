@@ -82,11 +82,11 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
       const basketCost = record.cestas * basketValue
 
       existing.atendimentosCount += 1
-      existing.atendimentoCost += record.valor
+      existing.atendimentoCost += record.valor + (record.valorCartao ?? 0)
       existing.cestasCount += record.cestas
       existing.cestasCost += basketCost
       existing.roupasCost += record.valorRoupas ?? 0
-      existing.totalCost += record.valor + basketCost + (record.valorRoupas ?? 0)
+      existing.totalCost += record.valor + (record.valorCartao ?? 0) + basketCost + (record.valorRoupas ?? 0)
       existing.items.push(record)
 
       breakdown.set(unityId, existing)
@@ -168,8 +168,13 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
 
                               {/* Attendance value */}
                               <Text style={styles.valuesProtocol__itemValue}>
-                                {formatBRL(item.valor)}
+                                {formatBRL(item.valor + (item.valorCartao ?? 0))}
                               </Text>
+                              {(item.valorCartao ?? 0) > 0 && (
+                                <Text style={styles.valuesProtocol__itemBasket}>
+                                  Espécie: {formatBRL(item.valor)} / Cartão: {formatBRL(item.valorCartao ?? 0)}
+                                </Text>
+                              )}
 
                               {/* Basket info */}
                               {(item.valorRoupas ?? 0) > 0 && (

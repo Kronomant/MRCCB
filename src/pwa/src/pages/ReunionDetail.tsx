@@ -120,9 +120,14 @@ export function ReunionDetail() {
                   <Card.Body p={3}>
                     <Flex justify="space-between" align="center" mb={1}>
                       <Text fontSize="sm" fontWeight="medium">Pront. #{a.prontuarioNumber}</Text>
-                      <Text fontSize="sm" color="green.600">{fmtCurrency(a.value)}</Text>
+                      <Text fontSize="sm" color="green.600">{fmtCurrency(a.value + (a.cardValue ?? 0))}</Text>
                     </Flex>
                     <Flex gap={3} flexWrap="wrap">
+                      {reunion.splitPayments && (
+                        <Text fontSize="xs" color="gray.500">
+                          Espécie: {fmtCurrency(a.value)} · Cartão: {fmtCurrency(a.cardValue ?? 0)}
+                        </Text>
+                      )}
                       {a.foodBasketQuantity > 0 && (
                         <Text fontSize="xs" color="gray.500">{a.foodBasketQuantity} cesta(s)</Text>
                       )}

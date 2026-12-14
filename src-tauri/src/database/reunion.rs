@@ -6,6 +6,8 @@ pub struct Reunion {
     pub id: Option<i64>,
     pub name: String,
     pub value: Option<f64>,
+    #[serde(rename = "splitPayments", default)]
+    pub split_payments: bool,
     #[serde(rename = "basketValue")]
     pub basket_value: Option<f64>,
     #[serde(rename = "treatmentQuantity")]
@@ -33,8 +35,8 @@ pub struct ReunionFilters {
 
 pub fn create_reunion(conn: &Connection, data: Reunion) -> Result<Reunion> {
     conn.execute(
-        "INSERT INTO reunions (name, value, basketValue, treatmentQuantity, foodBasketQuantity, date, status)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO reunions (name, value, basketValue, treatmentQuantity, foodBasketQuantity, date, status, splitPayments)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1)",
         params![
             data.name,
             data.value,
@@ -46,7 +48,7 @@ pub fn create_reunion(conn: &Connection, data: Reunion) -> Result<Reunion> {
         ],
     )?;
     let id = conn.last_insert_rowid();
-    Ok(Reunion { id: Some(id), ..data })
+    Ok(Reunion { id: Some(id), split_payments: true, ..data })
 }
 
 pub fn get_all_reunions(conn: &Connection, filters: Option<ReunionFilters>) -> Result<Vec<Reunion>> {
@@ -55,9 +57,9 @@ pub fn get_all_reunions(conn: &Connection, filters: Option<ReunionFilters>) -> R
             r.id, r.name, r.value, r.basketValue, r.date, r.status,
             COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id), 0) as treatmentQuantity,
             COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) as foodBasketQuantity,
-            COALESCE((SELECT SUM(a.value) FROM atendimentos a WHERE a.reunionId = r.id), 0) as totalAtendimentoValue,
+            COALESCE((SELECT SUM(a.value + a.cardValue) FROM atendimentos a WHERE a.reunionId = r.id), 0) as totalAtendimentoValue,
             COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) * r.basketValue as totalBasketValue,
-            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id AND a.devolvido = 1), 0) as deliveredQuantity
+            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id AND a.devolvido = 1), 0) as deliveredQuantity, r.splitPayments
         FROM reunions r
     ");
 
@@ -100,6 +102,7 @@ pub fn get_all_reunions(conn: &Connection, filters: Option<ReunionFilters>) -> R
             total_atendimento_value: row.get(8)?,
             total_basket_value: row.get(9)?,
             delivered_quantity: row.get(10)?,
+            split_payments: row.get(11)?,
         })
     })?;
 
@@ -112,9 +115,9 @@ pub fn get_reunion_by_id(conn: &Connection, id: i64) -> Result<Option<Reunion>> 
             r.id, r.name, r.value, r.basketValue, r.date, r.status,
             COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id), 0) as treatmentQuantity,
             COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) as foodBasketQuantity,
-            COALESCE((SELECT SUM(a.value) FROM atendimentos a WHERE a.reunionId = r.id), 0) as totalAtendimentoValue,
+            COALESCE((SELECT SUM(a.value + a.cardValue) FROM atendimentos a WHERE a.reunionId = r.id), 0) as totalAtendimentoValue,
             COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) * r.basketValue as totalBasketValue,
-            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id AND a.devolvido = 1), 0) as deliveredQuantity
+            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id AND a.devolvido = 1), 0) as deliveredQuantity, r.splitPayments
         FROM reunions r
         WHERE r.id = ?1
     ")?;
@@ -131,6 +134,7 @@ pub fn get_reunion_by_id(conn: &Connection, id: i64) -> Result<Option<Reunion>> 
             total_atendimento_value: row.get(8)?,
             total_basket_value: row.get(9)?,
             delivered_quantity: row.get(10)?,
+            split_payments: row.get(11)?,
         })
     })?;
     Ok(rows.next().transpose()?)

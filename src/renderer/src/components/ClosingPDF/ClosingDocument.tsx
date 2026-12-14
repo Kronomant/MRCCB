@@ -316,7 +316,7 @@ export const ClosingDocument: React.FC<ClosingDocumentProps> = ({
           <View style={styles.summaryGroup}>
             <Text style={styles.summaryGroupTitle}>Saídas</Text>
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Total Atendimentos</Text>
+              <Text style={styles.summaryLabel}>Atendimentos em espécie</Text>
               <Text style={styles.summaryValue}>{formatBRL(totalAttendances)}</Text>
             </View>
             <View style={styles.summaryRow}>
@@ -360,7 +360,7 @@ export const ClosingDocument: React.FC<ClosingDocumentProps> = ({
 
         {/* INFORMAÇÕES GERAIS */}
         <View style={styles.infoBlock}>
-          <Text style={styles.infoItem}>Atendimentos realizados: {atendimentoCount} ({formatBRL(totalAttendances)})</Text>
+          <Text style={styles.infoItem}>Atendimentos realizados: {atendimentoCount} ({formatBRL(totalAttendances)} em espécie)</Text>
           <Text style={styles.infoItem}>Cestas distribuídas: {cestasCount} ({formatBRL(cestasCount * basketValue)})</Text>
           <Text style={styles.infoItem}>Valor total de roupas: {formatBRL(records.reduce((sum, record) => sum + (record.valorRoupas ?? 0), 0))}</Text>
         </View>

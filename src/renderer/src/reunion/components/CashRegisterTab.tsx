@@ -43,6 +43,7 @@ interface CashRegisterTabProps {
   reunionStatus?: string
   summary: {
     totalGasto: number
+    totalEspecie: number
     cestas: number
     atendimentos: number
   }
@@ -286,7 +287,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
   }, [cashRegister, isRegLoading, reunionId])
 
   const saldoDisponivel = cashRegister?.availableValue || 0
-  const totalSaidas = summary.totalGasto + totalTickets + totalExpenses
+  const totalSaidas = summary.totalEspecie + totalTickets + totalExpenses
   const saldoEstimado = saldoDisponivel - totalSaidas
   const formatBRL = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
@@ -318,7 +319,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
   }
 
   const handleClose = async () => {
-    const totalOut = summary.totalGasto + totalTickets + totalExpenses
+    const totalOut = summary.totalEspecie + totalTickets + totalExpenses
     const expectedValue = (cashRegister?.availableValue || 0) - totalOut
     const difference = closingPhysicalValue - expectedValue
 
@@ -370,21 +371,21 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
                 </Heading>
                 <Stack gap={4}>
                   <CurrencyInput
-                    label="Valor Total em Caixa"
+                    label="Valor Total em Caixa (espécie)"
                     value={openingValues.openingValue}
                     onChange={(val: number) =>
                       setOpeningValues((prev) => ({ ...prev, openingValue: val }))
                     }
                   />
                   <CurrencyInput
-                    label="Valor Disponibilizado para Reunião"
+                    label="Valor Disponibilizado para Reunião (espécie)"
                     value={openingValues.availableValue}
                     onChange={(val: number) =>
                       setOpeningValues((prev) => ({ ...prev, availableValue: val }))
                     }
                   />
                   <Text fontSize="sm" color="fg.muted">
-                    O valor disponibilizado será a base para o cálculo de saldo final (Entradas).
+                    Informe apenas dinheiro em espécie. Valores em cartão não entram no saldo do caixa.
                   </Text>
                   {cashRegister ? (
                     <Button
@@ -556,7 +557,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
               <Stack gap={3}>
                 <CashClosingSummary
                   availableValue={cashRegister!.availableValue}
-                  totalAttendances={summary.totalGasto}
+                  totalAttendances={summary.totalEspecie}
                   totalBasketsValue={0}
                   totalTickets={totalTickets}
                   totalExpenses={totalExpenses}
@@ -614,7 +615,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
           <Box maxW="600px" mx="auto" w="100%">
             <CashClosingSummary
               availableValue={cashRegister!.availableValue}
-              totalAttendances={summary.totalGasto}
+              totalAttendances={summary.totalEspecie}
               totalBasketsValue={0}
               totalTickets={totalTickets}
               totalExpenses={totalExpenses}

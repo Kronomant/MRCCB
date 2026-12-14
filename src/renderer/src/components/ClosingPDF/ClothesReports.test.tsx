@@ -19,6 +19,22 @@ const records = [
 ]
 
 describe('roupas nas exportações', () => {
+  it('soma cartão na assistência e mantém apenas espécie nas saídas da auditoria', () => {
+    const mixed = [makeRecord({ id: 1, prontuarioId: 1, valor: 150, valorCartao: 800 })]
+    const protocol = renderToStaticMarkup(<ValuesProtocolDocument records={mixed}
+      unities={[{ id: 1, name: 'Casa A' }] as Unity[]}
+      prontuarios={[{ id: 1, unityId: 1 }] as Prontuario[]}
+      date="2026-12-13" basketValue={200} />)
+    expect(protocol).toContain(currency(950))
+    expect(protocol).toContain(`Espécie: ${currency(150)} / Cartão: ${currency(800)}`)
+    const closing = renderToStaticMarkup(<ClosingDocument institutionName="Teste" date="2026-12-13"
+      openingValue={1000} availableValue={1000} openingCounts={null}
+      closingValue={800} closingCounts={null} closingDifference={0}
+      tickets={[]} expenses={[]} totalAttendances={150} totalTickets={20} totalExpenses={30}
+      atendimentoCount={1} cestasCount={0} records={mixed} />)
+    expect(closing).toContain(`TOTAL SAÍDAS</div><div>${currency(200)}`)
+    expect(closing).toContain(`Saldo Esperado</div><div>${currency(800)}`)
+  })
   it('inclui roupas por atendimento, casa de oração e no total da assistência', () => {
     const html = renderToStaticMarkup(<ValuesProtocolDocument records={records}
       unities={[{ id: 1, name: 'Casa A' }, { id: 2, name: 'Casa B' }] as Unity[]}

@@ -12,6 +12,7 @@ declare global {
     date: string
     status: ReunionStatus
     totalAtendimentoValue?: number
+    splitPayments?: boolean
     totalBasketValue?: number
     deliveredQuantity?: number
   }
@@ -43,6 +44,7 @@ declare global {
     aprovedValue: boolean
     value: number
     clothesValue: number
+    cardValue?: number
     foodBasketQuantity: number
     onlyClothes: boolean
     emergency: boolean

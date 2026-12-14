@@ -116,6 +116,19 @@ fn run_migrations(conn: &Connection) -> Result<()> {
     if !atendimento_cols.iter().any(|c| c == "clothesValue") {
         conn.execute_batch("ALTER TABLE atendimentos ADD COLUMN clothesValue REAL NOT NULL DEFAULT 0 CHECK(clothesValue >= 0);")?;
     }
+    if !atendimento_cols.iter().any(|c| c == "cardValue") {
+        conn.execute_batch("ALTER TABLE atendimentos ADD COLUMN cardValue REAL NOT NULL DEFAULT 0 CHECK(cardValue >= 0);")?;
+    }
+
+    // Existing meetings retain their original single-value format.
+    let has_payment_split: bool = conn
+        .prepare("PRAGMA table_info('reunions')")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .filter_map(|r| r.ok())
+        .any(|col| col == "splitPayments");
+    if !has_payment_split {
+        conn.execute_batch("ALTER TABLE reunions ADD COLUMN splitPayments INTEGER NOT NULL DEFAULT 0;")?;
+    }
 
     // ── Migration: basketValue column in reunions ─────────────────────────────
     let has_basket_value: bool = conn

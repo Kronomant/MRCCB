@@ -8,6 +8,7 @@ interface ReunionAttendanceDrawerProps {
   setDrawerOpen: (open: boolean) => void
   record: RecordType
   isClosed: boolean
+  splitPayments?: boolean
   prontuarioSearch: string
   isNewProntuario: boolean
   selectedUnityId: number | null
@@ -31,6 +32,7 @@ export const ReunionAttendanceDrawer = ({
   setDrawerOpen,
   record,
   isClosed,
+  splitPayments,
   prontuarioSearch,
   isNewProntuario,
   selectedUnityId,
@@ -76,6 +78,7 @@ export const ReunionAttendanceDrawer = ({
       <ReunionRecordForm
         prontuarioError={prontuarioError}
         isClosed={isClosed}
+        splitPayments={splitPayments}
         record={record}
         prontuarioSearch={prontuarioSearch}
         isNewProntuario={isNewProntuario}

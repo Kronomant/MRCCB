@@ -25,6 +25,7 @@ interface ClosingModalProps {
   expenses: CashExpense[]
   summary: {
     totalGasto: number
+    totalEspecie: number
     cestas: number
     atendimentos: number
   }
@@ -68,7 +69,7 @@ export const ClosingModal: React.FC<ClosingModalProps> = ({
       closingDifference={cashRegister.closingDifference ?? 0}
       tickets={tickets}
       expenses={expenses}
-      totalAttendances={summary.totalGasto}
+      totalAttendances={summary.totalEspecie}
       atendimentoCount={summary.atendimentos}
       cestasCount={summary.cestas}
       totalTickets={totalTickets}

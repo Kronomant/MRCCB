@@ -11,6 +11,7 @@ export interface RecordType {
   ministerio: boolean
   roupas: boolean
   valor: number
+  valorCartao?: number
   valorRoupas: number
   cestas: number
   labels: string[]
@@ -62,6 +63,7 @@ export const useRecords = (reunionId: number) => {
       ministerio: Boolean(atendimento.ministerio),
       roupas: Boolean(atendimento.roupas),
       valor: atendimento.value,
+      valorCartao: atendimento.cardValue ?? 0,
       valorRoupas: atendimento.clothesValue ?? 0,
       cestas: atendimento.foodBasketQuantity,
       labels,
@@ -82,7 +84,9 @@ export const useRecords = (reunionId: number) => {
       totalAtribuido: reunions.data?.value ?? 0,
       atendimentos: records.length,
       cestas: records.reduce((acc, r) => acc + r.cestas, 0),
-      totalGasto: records.reduce((acc, r) => acc + r.valor, 0),
+      totalEspecie: records.reduce((acc, r) => acc + r.valor, 0),
+      totalCartao: records.reduce((acc, r) => acc + (r.valorCartao ?? 0), 0),
+      totalGasto: records.reduce((acc, r) => acc + r.valor + (r.valorCartao ?? 0), 0),
       entregues: devolvidoCount,
       data: reunions.data?.date ?? ''
     }

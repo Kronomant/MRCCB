@@ -27,6 +27,7 @@ describe('ReunionActionService', () => {
         ministerio: true,
         roupas: false,
         valor: 150.5,
+        valorCartao: 90.25,
         valorRoupas: 45.75,
         cestas: 2,
         labels: ['Valor total aprovado', 'Somente roupas', 'Emergencial', 'Representação', 'Roupas'],
@@ -50,6 +51,7 @@ describe('ReunionActionService', () => {
         date: '2023-10-15',
         aprovedValue: true, 
         value: 150.5,
+        cardValue: 90.25,
         clothesValue: 45.75,
         foodBasketQuantity: 2,
         onlyClothes: true, 
@@ -74,6 +76,7 @@ describe('ReunionActionService', () => {
       
       const today = new Date().toISOString().split('T')[0];
       expect(payload.date).toBe(today);
+      expect(payload.cardValue).toBe(0);
     });
   });
 });

@@ -53,6 +53,7 @@ export interface Reunion {
   date: string
   status: string
   totalAtendimentoValue?: number
+  splitPayments?: boolean
   totalBasketValue?: number
   deliveredQuantity?: number
 }
@@ -73,6 +74,7 @@ export interface Atendimento {
   ministerio: number
   roupas: number
   clothesValue: number
+  cardValue?: number
   prontuarioNumber: number
   createdAt: string
   updatedAt: string
