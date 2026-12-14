@@ -1,5 +1,5 @@
-import React from 'react'
-import { Box, Flex, Button, Text } from '@chakra-ui/react'
+import React, { useEffect, useId, useRef, useState } from 'react'
+import { Box, Flex, Button, Heading } from '@chakra-ui/react'
 import { FiX } from 'react-icons/fi'
 
 interface DrawerFormProps {
@@ -7,15 +7,15 @@ interface DrawerFormProps {
   onClose: () => void
   title?: string
   children: React.ReactNode
-  onPrimaryAction?: () => void
+  onPrimaryAction?: () => void | Promise<void>
   primaryLabel?: string
   onSecondaryAction?: () => void
   secondaryLabel?: string
   isLoading?: boolean
+  isDirty?: boolean
+  error?: string | null
   headerActions?: React.ReactNode
 }
-
-const drawerWidth = 400
 
 export const DrawerForm: React.FC<DrawerFormProps> = ({
   isOpen,
@@ -27,78 +27,160 @@ export const DrawerForm: React.FC<DrawerFormProps> = ({
   onSecondaryAction,
   secondaryLabel = 'Cancelar',
   isLoading = false,
+  isDirty,
+  error,
   headerActions
-}) => (
-  <Box
-    as="form"
-    onSubmit={(e) => {
-      e.preventDefault()
-      onPrimaryAction?.()
-    }}
-    position="absolute"
-    right={0}
-    top={0}
-    height="100%"
-    width={drawerWidth}
-    maxWidth="100vw"
-    bg="bg"
-    rounded="md"
-    border="1px solid"
-    borderColor="border"
-    zIndex={10}
-    display={'flex'}
-    flexDirection="column"
-    style={{
-      transform: isOpen ? 'translateX(0)' : `translateX(${drawerWidth}px)`,
-      opacity: isOpen ? 1 : 0,
-      pointerEvents: isOpen ? 'auto' : 'none',
-      transition: 'transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.3s cubic-bezier(.4,0,.2,1)'
-    }}
-  >
-    <Flex
-      w="100%"
-      justify="space-between"
-      align="center"
-      px={4}
-      py={2}
-      borderBottom="1px solid"
+}) => {
+  const titleId = useId()
+  const formRef = useRef<HTMLFormElement>(null)
+  const submitting = useRef(false)
+  const [pending, setPending] = useState(false)
+  const [changed, setChanged] = useState(false)
+  const [unexpectedError, setUnexpectedError] = useState<string | null>(null)
+  const busy = isLoading || pending
+  const requestClose = (action = onClose) => {
+    if (busy) return
+    if ((isDirty ?? changed) && !window.confirm('Descartar as alterações não salvas?')) return
+    action()
+  }
+  const closeRef = useRef(requestClose)
+  closeRef.current = requestClose
+
+  useEffect(() => {
+    if (!isOpen) return
+    setChanged(false)
+    setUnexpectedError(null)
+    const previous = document.activeElement as HTMLElement | null
+    const frame = requestAnimationFrame(() => {
+      const field =
+        formRef.current
+          ?.querySelector('[data-drawer-body]')
+          ?.querySelector<HTMLElement>(
+            'input:not([disabled]), [role="combobox"]:not([disabled]), select:not([disabled]), button:not([disabled])'
+          ) || formRef.current?.querySelector<HTMLElement>('button:not([disabled])')
+      field?.focus()
+    })
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault()
+        closeRef.current()
+      }
+    }
+    document.addEventListener('keydown', escape)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('keydown', escape)
+      if (previous?.isConnected) previous.focus()
+    }
+  }, [isOpen])
+
+  if (!isOpen) return null
+  return (
+    <Box
+      as="form"
+      ref={formRef}
+      role="region"
+      aria-labelledby={titleId}
+      aria-busy={busy}
+      onKeyDownCapture={(event) => {
+        if (
+          event.key === 'Escape' &&
+          !formRef.current?.querySelector('[role="combobox"][aria-expanded="true"]')
+        ) {
+          event.preventDefault()
+          event.stopPropagation()
+          closeRef.current()
+        }
+      }}
+      onChangeCapture={() => setChanged(true)}
+      onSubmit={async (event) => {
+        event.preventDefault()
+        if (submitting.current || busy) return
+        submitting.current = true
+        setPending(true)
+        setUnexpectedError(null)
+        try {
+          await onPrimaryAction?.()
+        } catch {
+          setUnexpectedError('Não foi possível salvar. Seus dados foram mantidos. Tente novamente.')
+        } finally {
+          submitting.current = false
+          setPending(false)
+        }
+      }}
+      position="absolute"
+      right={0}
+      top={0}
+      h="full"
+      w="400px"
+      maxW="100%"
+      minH={0}
+      bg="bg"
+      rounded="md"
+      borderWidth="1px"
       borderColor="border"
-      gap={2}
+      zIndex={10}
+      display="flex"
+      flexDirection="column"
     >
-      {title && (
-        <Text fontWeight="bold" color="fg" fontSize="lg" flex={1} minW={0} truncate>
-          {title}
-        </Text>
-      )}
-      <Flex align="center" gap={2} flexShrink={0}>
+      <Flex
+        align="center"
+        gap={2}
+        px={3}
+        py={2}
+        borderBottomWidth="1px"
+        borderColor="border"
+        flexShrink={0}
+      >
+        <Heading id={titleId} as="h2" size="md" flex={1} minW={0}>
+          {title || 'Formulário'}
+        </Heading>
         {headerActions}
-        <Button variant="outline" onClick={onClose} size="sm" type="button">
+        <Button
+          variant="ghost"
+          type="button"
+          aria-label="Fechar formulário"
+          disabled={busy}
+          onClick={() => requestClose()}
+        >
           <FiX />
         </Button>
       </Flex>
-    </Flex>
-    <Box flex={1} px={6} py={4} overflowY="auto">
-      {children}
-    </Box>
-    <Flex
-      px={6}
-      py={4}
-      borderTop="1px solid"
-      borderColor="border.subtle"
-      justify="flex-end"
-      gap={3}
-    >
-      <Button
-        variant="outline"
-        onClick={onSecondaryAction || onClose}
-        disabled={isLoading}
-        type="button"
+      <Box data-drawer-body flex={1} minH={0} px={3} py={3} overflowY="auto">
+        {(error || unexpectedError) && (
+          <Box role="alert" bg="red.subtle" color="red.fg" rounded="md" p={2} mb={3} fontSize="sm">
+            {error || unexpectedError}
+          </Box>
+        )}
+        {children}
+      </Box>
+      <Flex
+        px={3}
+        py={2}
+        borderTopWidth="1px"
+        borderColor="border"
+        justify="flex-end"
+        gap={2}
+        flexShrink={0}
       >
-        {secondaryLabel}
-      </Button>
-      <Button colorScheme="blue" type="submit" loading={isLoading} disabled={isLoading}>
-        {primaryLabel}
-      </Button>
-    </Flex>
-  </Box>
-)
+        <Button
+          variant="outline"
+          disabled={busy}
+          type="button"
+          onClick={() => requestClose(onSecondaryAction || onClose)}
+        >
+          {secondaryLabel}
+        </Button>
+        <Button
+          colorPalette="blue"
+          type="submit"
+          loading={busy}
+          loadingText="Salvando…"
+          disabled={busy}
+        >
+          {primaryLabel}
+        </Button>
+      </Flex>
+    </Box>
+  )
+}

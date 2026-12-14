@@ -113,6 +113,9 @@ fn run_migrations(conn: &Connection) -> Result<()> {
     if !atendimento_cols.iter().any(|c| c == "roupas") {
         conn.execute_batch("ALTER TABLE atendimentos ADD COLUMN roupas INTEGER DEFAULT 0;")?;
     }
+    if !atendimento_cols.iter().any(|c| c == "clothesValue") {
+        conn.execute_batch("ALTER TABLE atendimentos ADD COLUMN clothesValue REAL NOT NULL DEFAULT 0 CHECK(clothesValue >= 0);")?;
+    }
 
     // ── Migration: basketValue column in reunions ─────────────────────────────
     let has_basket_value: bool = conn

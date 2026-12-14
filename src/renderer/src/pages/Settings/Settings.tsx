@@ -1,16 +1,5 @@
-import {
-  Box,
-  Button,
-  Heading,
-  Input,
-  VStack,
-  Text,
-  Flex,
-  Alert,
-  Spinner
-} from '@chakra-ui/react'
+import { Box, Button, Heading, Input, Stack, Text, Flex, Field } from '@chakra-ui/react'
 import { PageHeader, PageContainer } from '@shared/components'
-import { useColorModeValue } from '../../shared/components/ui/color-mode'
 import { useEffect, useState } from 'react'
 import { useTutorialContext } from '../../contexts/TutorialContext'
 import { invoke } from '@tauri-apps/api/core'
@@ -18,89 +7,133 @@ import { invoke } from '@tauri-apps/api/core'
 interface SettingsConfig {
   dbPath?: string
 }
-
 export const Settings = () => {
-  const bg = useColorModeValue('white', 'gray.800')
-  const [currentPath, setCurrentPath] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
+  const [activePath, setActivePath] = useState('')
+  const [pendingPath, setPendingPath] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const { startTutorial, hasSeenTutorial } = useTutorialContext()
-
-  useEffect(() => {
-    loadSettings()
-    if (!hasSeenTutorial('settings')) {
-      startTutorial('settings')
-    }
-  }, [])
-
-  const loadSettings = async () => {
+  const load = async () => {
+    setLoading(true)
+    setError(null)
     try {
       const config = await invoke<SettingsConfig>('settings_get')
-      if (config && config.dbPath) {
-        setCurrentPath(config.dbPath)
-      }
-    } catch (error) {
-      console.error('Failed to load settings', error)
-    }
-  }
-
-  const handleSelectFolder = async () => {
-    try {
-      setIsLoading(true)
-      const folder = await invoke<string | null>('settings_select_db_folder')
-      if (folder) {
-        await invoke('settings_save_db_path', { folderPath: folder })
-        const newConfig = await invoke<SettingsConfig>('settings_get')
-        setCurrentPath(newConfig.dbPath || '')
-        alert(
-          'Pasta do banco de dados atualizada! Por favor, feche e abra o aplicativo novamente para usar o novo banco de dados.'
-        )
-      }
-    } catch (error) {
-      console.error('Error selecting folder:', error)
-      alert('Erro ao selecionar pasta.')
+      const sessionPath = sessionStorage.getItem('db-path-in-use') || config.dbPath || ''
+      sessionStorage.setItem('db-path-in-use', sessionPath)
+      setActivePath(sessionPath)
+      setPendingPath(config.dbPath && config.dbPath !== sessionPath ? config.dbPath : '')
+    } catch {
+      setError('Não foi possível consultar o local do banco de dados. Tente novamente.')
     } finally {
-      setIsLoading(false)
+      setLoading(false)
     }
   }
-
+  useEffect(() => {
+    void load()
+    if (!hasSeenTutorial('settings')) startTutorial('settings')
+  }, [])
+  const selectFolder = async () => {
+    if (saving) return
+    setSaving(true)
+    setError(null)
+    try {
+      const folder = await invoke<string | null>('settings_select_db_folder')
+      if (!folder) return
+      await invoke('settings_save_db_path', { folderPath: folder })
+      const config = await invoke<SettingsConfig>('settings_get')
+      setPendingPath(config.dbPath || folder)
+    } catch {
+      setError(
+        'Não foi possível alterar a pasta. O banco em uso permanece no mesmo local. Tente novamente.'
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
   return (
     <PageContainer>
       <Box id="settings-header">
         <PageHeader title="Configurações" />
       </Box>
-
-      <Box bg={bg} p={6} borderRadius="lg" shadow="sm" borderWidth="1px" mt={6}>
-        <VStack align="start" gap={6}>
-          <Box id="settings-db-path" w="100%">
-            <Heading size="md" mb={4}>
-              Armazenamento de Dados
-            </Heading>
-            <Text mb={2}>Local atual do banco de dados:</Text>
-            <Flex gap={4} direction={{ base: 'column', md: 'row' }}>
-              <Input value={currentPath} readOnly placeholder="Carregando..." flex={1} />
-              <Button onClick={handleSelectFolder} disabled={isLoading} colorPalette="blue">
-                {isLoading ? <Spinner size="sm" /> : 'Alterar Pasta'}
-              </Button>
-            </Flex>
-            <Text fontSize="sm" color="gray.500" mt={2}>
-              O arquivo <code>database.sqlite</code> será salvo nesta pasta.
+      <Stack
+        id="settings-db-path"
+        gap={3}
+        p={4}
+        mt={4}
+        borderWidth="1px"
+        borderColor="border"
+        rounded="md"
+        maxW="960px"
+      >
+        <Heading as="h2" size="md">
+          Armazenamento de dados
+        </Heading>
+        {error && (
+          <Box role="alert" p={3} bg="red.subtle" color="red.fg" rounded="md">
+            <Text fontSize="sm">{error}</Text>
+            <Button
+              mt={2}
+              variant="outline"
+              onClick={() => {
+                void load()
+              }}
+            >
+              Tentar novamente
+            </Button>
+          </Box>
+        )}
+        <Flex gap={2} align="end" wrap="wrap">
+          <Field.Root flex="1 1 300px" gap={1}>
+            <Field.Label fontSize="sm">Banco em uso nesta sessão</Field.Label>
+            <Input
+              value={activePath}
+              readOnly
+              placeholder={
+                loading
+                  ? 'Consultando local…'
+                  : error
+                    ? 'Local indisponível'
+                    : 'Nenhum local informado'
+              }
+              aria-busy={loading}
+            />
+          </Field.Root>
+          <Button
+            onClick={selectFolder}
+            loading={saving}
+            loadingText="Salvando…"
+            disabled={loading || saving || !!pendingPath}
+            colorPalette="blue"
+          >
+            Alterar pasta
+          </Button>
+        </Flex>
+        {pendingPath && (
+          <Box role="status" p={3} bg="blue.subtle" color="blue.fg" rounded="md">
+            <Text fontWeight="medium" fontSize="sm">
+              Nova pasta configurada — será usada ao reiniciar
+            </Text>
+            <Text fontSize="sm" overflowWrap="anywhere" mt={1}>
+              {pendingPath}
+            </Text>
+            <Text fontSize="sm" mt={1}>
+              Feche e abra o aplicativo para usar este banco. A sessão atual continua no local
+              indicado acima.
             </Text>
           </Box>
-
-          <Alert.Root status="info" variant="subtle">
-            <Alert.Indicator />
-            <Box>
-              <Alert.Title>Sincronização Segura Ativada</Alert.Title>
-              <Alert.Description fontSize="sm">
-                O sistema agora possui um mecanismo de trava de segurança.
-                <br />
-                Se outro computador estiver utilizando o banco de dados nesta pasta, você será
-                impedido de abrir o sistema para evitar conflitos.
-              </Alert.Description>
-            </Box>
-          </Alert.Root>
-        </VStack>
-      </Box>
+        )}
+        <Text fontSize="sm" color="fg.muted">
+          O arquivo database.sqlite guarda os dados da aplicação.
+        </Text>
+        <Box as="details" fontSize="sm" pt={3} borderTopWidth="1px" borderColor="border">
+          <summary>Como funciona a proteção entre computadores?</summary>
+          <Text mt={2} color="fg.muted">
+            Se outro computador estiver usando o banco nesta pasta, o sistema impede uma nova
+            abertura para evitar conflitos.
+          </Text>
+        </Box>
+      </Stack>
     </PageContainer>
   )
 }

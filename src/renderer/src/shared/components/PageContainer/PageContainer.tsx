@@ -11,9 +11,11 @@ export const PageContainer = ({ children, isFixed = false, ...props }: PageConta
     <Box
       w="100%"
       h="100%"
+      minW={0}
+      minH={0}
       overflowY={isFixed ? 'hidden' : 'auto'}
       overflowX="hidden"
-      p={6}
+      p={4}
       position="relative"
       backgroundColor="bg.panel"
       {...props}

@@ -1,5 +1,43 @@
 @use './base';
 
+.operation-workspace {
+  container-type: inline-size;
+}
+.operation-main {
+  width: 100%;
+}
+@container (min-width: 780px) {
+  .operation-main[data-panel-open='true'] {
+    width: calc(100% - 416px);
+  }
+}
+@media (pointer: coarse) {
+  button,
+  input:not([type='checkbox']),
+  select,
+  [role='combobox'] {
+    min-height: 44px !important;
+  }
+  [data-scope='checkbox'][data-part='root'] {
+    min-height: 44px;
+  }
+}
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
   display: flex;
   align-items: center;

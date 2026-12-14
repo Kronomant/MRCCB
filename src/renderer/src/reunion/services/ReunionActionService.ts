@@ -22,6 +22,7 @@ export const ReunionActionService = {
       date: reunionDate || new Date().toISOString().split('T')[0],
       aprovedValue: record.labels.includes('Valor total aprovado'),
       value: record.valor,
+      clothesValue: record.valorRoupas ?? 0,
       foodBasketQuantity: record.cestas,
       onlyClothes: record.labels.includes('Somente roupas'),
       emergency: record.labels.includes('Emergencial'),

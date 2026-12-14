@@ -10,6 +10,7 @@ database.sqlite
 .cursor
 .claude
 .agents
+.impeccable/
 
 # Tauri
 src-tauri/target/

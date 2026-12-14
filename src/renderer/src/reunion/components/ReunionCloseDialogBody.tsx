@@ -15,8 +15,7 @@ export const ReunionCloseDialogBody = ({ summary, reunion }: ReunionCloseDialogB
   const basketTotal = summary.cestas * (reunion?.basketValue || 0)
   const grandTotal = summary.totalGasto + basketTotal
 
-  const formatBRL = (value: number) =>
-    value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+  const formatBRL = (value: number) => value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })
 
   return (
     <Stack gap={4}>
@@ -50,7 +49,8 @@ export const ReunionCloseDialogBody = ({ summary, reunion }: ReunionCloseDialogB
       </Box>
 
       <Text fontSize="sm" color="fg.muted">
-        Após encerrar, o status da reunião será alterado para "Encerrado".
+        Após encerrar, você poderá ajustar atendimentos e valores de roupas, acompanhar devoluções e
+        gerar protocolos. Para adicionar novos atendimentos, reabra a reunião.
       </Text>
     </Stack>
   )

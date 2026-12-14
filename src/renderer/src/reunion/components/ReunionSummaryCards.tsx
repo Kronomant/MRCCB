@@ -1,14 +1,4 @@
-import { Box, Flex, SimpleGrid, Text, Progress } from '@chakra-ui/react'
-import { IconType } from 'react-icons'
-import {
-  FiDollarSign,
-  FiShoppingBag,
-  FiPackage,
-  FiTrendingUp,
-  FiUsers,
-  FiGift,
-  FiClipboard,
-} from 'react-icons/fi'
+import { Box, Flex, SimpleGrid, Text, Progress, Stack } from '@chakra-ui/react'
 
 type Summary = {
   totalGasto: number
@@ -18,81 +8,69 @@ type Summary = {
   cestas: number
   data: string
 }
-
 interface ReunionSummaryCardsProps {
   summary: Summary
   isClosed: boolean
   reunion: Reunion | undefined
 }
-
-const formatBRL = (value: number) =>
+const money = (value: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
-
-interface StatCardProps {
-  label: string
-  value: string
-  accent: string
-  icon: IconType
-  sub?: React.ReactNode
-}
-
-const StatCard = ({ label, value, accent, icon: Icon, sub }: StatCardProps) => (
-  <Box
-    bg="bg.subtle"
-    borderTopWidth="3px"
-    borderTopStyle="solid"
-    borderTopColor={accent}
-    px={3}
-    py={2.5}
-    rounded="md"
-    minW={0}
-    transition="background 0.15s ease"
-    _hover={{ bg: accent.replace('.500', '.subtle') }}
-  >
-    <Flex justify="space-between" align="center" mb={1}>
-      <Text fontSize="xs" color="fg.muted" fontWeight="medium" truncate flex={1}>
-        {label}
-      </Text>
-      <Box color={accent} flexShrink={0} ml={1}>
-        <Icon size={14} />
-      </Box>
-    </Flex>
-    <Text fontWeight="bold" fontSize="lg" lineHeight="tight" truncate>
+const Detail = ({ label, value }: { label: string; value: string }) => (
+  <Flex justify="space-between" gap={2} fontSize="sm">
+    <Text color="fg.muted">{label}</Text>
+    <Text fontWeight="medium" fontVariantNumeric="tabular-nums" whiteSpace="nowrap">
       {value}
     </Text>
-    {sub}
-  </Box>
+  </Flex>
 )
 
 export const ReunionSummaryCards = ({ summary, isClosed, reunion }: ReunionSummaryCardsProps) => {
-  const basketValue = reunion?.basketValue ?? 0
-  const valorCestas = summary.cestas * basketValue
-  const valorTotal = summary.totalGasto + valorCestas
-  const deliveryProgress =
-    summary.atendimentos > 0 ? (summary.entregues / summary.atendimentos) * 100 : 0
-
+  const basketTotal = summary.cestas * (reunion?.basketValue ?? 0)
+  const pending = Math.max(0, summary.atendimentos - summary.entregues)
   return (
-    <SimpleGrid columns={{ base: 2, sm: 3, lg: isClosed ? 7 : 6 }} gap={3} w="100%">
-      <StatCard label="Valor Atribuído" value={formatBRL(summary.totalAtribuido)} accent="purple.500" icon={FiDollarSign} />
-      <StatCard label="Total Atendimentos" value={formatBRL(summary.totalGasto)} accent="green.500" icon={FiShoppingBag} />
-      <StatCard label="Total Cestas" value={formatBRL(valorCestas)} accent="teal.500" icon={FiPackage} />
-      <StatCard label="Valor Total" value={formatBRL(valorTotal)} accent="blue.500" icon={FiTrendingUp} />
-      <StatCard label="Atendimentos" value={String(summary.atendimentos)} accent="cyan.500" icon={FiUsers} />
-      <StatCard label="Cestas" value={String(summary.cestas)} accent="orange.500" icon={FiGift} />
+    <SimpleGrid
+      columns={{ base: 1, md: isClosed ? 3 : 2 }}
+      gap={3}
+      bg="bg.subtle"
+      rounded="md"
+      p={3}
+    >
+      <Stack gap={1}>
+        <Detail label="Atendimentos" value={String(summary.atendimentos)} />
+        <Detail label="Cestas" value={String(summary.cestas)} />
+        <Detail label="Valor atribuído" value={money(summary.totalAtribuido)} />
+      </Stack>
+      <Stack gap={1}>
+        <Detail label="Valor dos atendimentos" value={money(summary.totalGasto)} />
+        <Detail label="Valor das cestas" value={money(basketTotal)} />
+        <Flex justify="space-between" gap={2} fontSize="sm">
+          <Text fontWeight="semibold">Valor total</Text>
+          <Text fontWeight="bold" fontVariantNumeric="tabular-nums" whiteSpace="nowrap">
+            {money(summary.totalGasto + basketTotal)}
+          </Text>
+        </Flex>
+      </Stack>
       {isClosed && (
-        <StatCard
-          label="Prontuários Devolvidos"
-          value={`${summary.entregues} / ${summary.atendimentos}`}
-          accent="red.500"
-          icon={FiClipboard}
-          sub={
-            <Progress.Root mt={1.5} value={deliveryProgress} size="xs" colorPalette="red">
-              <Progress.Track>
-                <Progress.Range />
-              </Progress.Track>
-            </Progress.Root>
-          }
-        />
+        <Box>
+          <Detail
+            label="Prontuários devolvidos"
+            value={`${summary.entregues} / ${summary.atendimentos}`}
+          />
+          <Progress.Root
+            aria-label="Devolução dos prontuários"
+            mt={2}
+            value={summary.atendimentos ? (summary.entregues / summary.atendimentos) * 100 : 0}
+            size="xs"
+            colorPalette={pending ? 'orange' : 'green'}
+          >
+            <Progress.Track>
+              <Progress.Range />
+            </Progress.Track>
+          </Progress.Root>
+          <Text fontSize="sm" color={pending ? 'orange.fg' : 'fg.muted'} mt={1}>
+            {pending ? `${pending} devoluções pendentes` : 'Nenhuma devolução pendente'}
+          </Text>
+        </Box>
       )}
     </SimpleGrid>
   )

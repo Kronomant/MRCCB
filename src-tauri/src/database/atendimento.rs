@@ -14,6 +14,8 @@ pub struct Atendimento {
     #[serde(rename = "aprovedValue")]
     pub aproved_value: bool,
     pub value: f64,
+    #[serde(rename = "clothesValue", default)]
+    pub clothes_value: f64,
     #[serde(rename = "foodBasketQuantity")]
     pub food_basket_quantity: i64,
     #[serde(rename = "onlyClothes")]
@@ -49,16 +51,18 @@ fn map_row(row: &rusqlite::Row) -> rusqlite::Result<Atendimento> {
         created_at: row.get(14)?,
         updated_at: row.get(15)?,
         prontuario_number: row.get(16).unwrap_or(0),
+        clothes_value: row.get(17)?,
     })
 }
 
 pub fn create_atendimento(conn: &Connection, data: Atendimento) -> Result<Atendimento> {
+    validate_clothes_value(data.clothes_value)?;
     conn.execute(
         "INSERT INTO atendimentos
             (prontuarioId, reunionId, date, aprovedValue, value, foodBasketQuantity,
              onlyClothes, emergency, representacao, devolvido, repeat, ministerio,
-             roupas, createdAt, updatedAt, prontuarioNumber)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,?14)",
+             roupas, createdAt, updatedAt, prontuarioNumber, clothesValue)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,?14,?15)",
         params![
             data.prontuario_id, data.reunion_id, data.date,
             if data.aproved_value { 1 } else { 0 },
@@ -71,6 +75,7 @@ pub fn create_atendimento(conn: &Connection, data: Atendimento) -> Result<Atendi
             if data.ministerio { 1 } else { 0 },
             if data.roupas { 1 } else { 0 },
             data.prontuario_number,
+            data.clothes_value,
         ],
     )?;
     let id = conn.last_insert_rowid();
@@ -81,7 +86,7 @@ pub fn get_all_atendimentos(conn: &Connection) -> Result<Vec<Atendimento>> {
     let mut stmt = conn.prepare(
         "SELECT id,prontuarioId,reunionId,date,aprovedValue,value,foodBasketQuantity,
                 onlyClothes,emergency,representacao,devolvido,repeat,ministerio,roupas,
-                createdAt,updatedAt,prontuarioNumber
+                createdAt,updatedAt,prontuarioNumber,clothesValue
          FROM atendimentos ORDER BY date DESC"
     )?;
     let rows = stmt.query_map([], map_row)?;
@@ -92,7 +97,7 @@ pub fn get_atendimentos_by_reunion(conn: &Connection, reunion_id: i64) -> Result
     let mut stmt = conn.prepare(
         "SELECT id,prontuarioId,reunionId,date,aprovedValue,value,foodBasketQuantity,
                 onlyClothes,emergency,representacao,devolvido,repeat,ministerio,roupas,
-                createdAt,updatedAt,prontuarioNumber
+                createdAt,updatedAt,prontuarioNumber,clothesValue
          FROM atendimentos WHERE reunionId=?1 ORDER BY date DESC"
     )?;
     let rows = stmt.query_map(params![reunion_id], map_row)?;
@@ -103,7 +108,7 @@ pub fn get_atendimentos_by_prontuario(conn: &Connection, prontuario_id: i64) -> 
     let mut stmt = conn.prepare(
         "SELECT id,prontuarioId,reunionId,date,aprovedValue,value,foodBasketQuantity,
                 onlyClothes,emergency,representacao,devolvido,repeat,ministerio,roupas,
-                createdAt,updatedAt,prontuarioNumber
+                createdAt,updatedAt,prontuarioNumber,clothesValue
          FROM atendimentos WHERE prontuarioId=?1 ORDER BY date DESC"
     )?;
     let rows = stmt.query_map(params![prontuario_id], map_row)?;
@@ -114,7 +119,7 @@ pub fn get_atendimento_by_id(conn: &Connection, id: i64) -> Result<Option<Atendi
     let mut stmt = conn.prepare(
         "SELECT id,prontuarioId,reunionId,date,aprovedValue,value,foodBasketQuantity,
                 onlyClothes,emergency,representacao,devolvido,repeat,ministerio,roupas,
-                createdAt,updatedAt,prontuarioNumber
+                createdAt,updatedAt,prontuarioNumber,clothesValue
          FROM atendimentos WHERE id=?1"
     )?;
     let mut rows = stmt.query_map(params![id], map_row)?;
@@ -122,13 +127,14 @@ pub fn get_atendimento_by_id(conn: &Connection, id: i64) -> Result<Option<Atendi
 }
 
 pub fn update_atendimento(conn: &Connection, data: Atendimento) -> Result<Atendimento> {
+    validate_clothes_value(data.clothes_value)?;
     let id = data.id.ok_or(rusqlite::Error::InvalidQuery)?;
     conn.execute(
         "UPDATE atendimentos SET
             prontuarioId=?1, reunionId=?2, date=?3, aprovedValue=?4, value=?5,
             foodBasketQuantity=?6, onlyClothes=?7, emergency=?8, representacao=?9,
             devolvido=?10, repeat=?11, ministerio=?12, roupas=?13, prontuarioNumber=?14,
-            updatedAt=CURRENT_TIMESTAMP
+            clothesValue=?16, updatedAt=CURRENT_TIMESTAMP
          WHERE id=?15",
         params![
             data.prontuario_id, data.reunion_id, data.date,
@@ -143,6 +149,7 @@ pub fn update_atendimento(conn: &Connection, data: Atendimento) -> Result<Atendi
             if data.roupas { 1 } else { 0 },
             data.prontuario_number,
             id,
+            data.clothes_value,
         ],
     )?;
     get_atendimento_by_id(conn, id).map(|r| r.unwrap())
@@ -156,7 +163,97 @@ pub fn toggle_atendimento_delivery(conn: &Connection, id: i64, devolvido: bool) 
     Ok(())
 }
 
+fn validate_clothes_value(value: f64) -> Result<()> {
+    if !value.is_finite() || value < 0.0 {
+        return Err(rusqlite::Error::InvalidParameterName(
+            "Valor de roupas deve ser um número maior ou igual a zero".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub fn delete_atendimento(conn: &Connection, id: i64) -> Result<()> {
     conn.execute("DELETE FROM atendimentos WHERE id=?1", params![id])?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::database::run_migrations;
+
+    fn test_db() -> Connection {
+        let conn = Connection::open_in_memory().unwrap();
+        run_migrations(&conn).unwrap();
+        conn.execute_batch("INSERT INTO unities (id, name) VALUES (1, 'Unidade teste');
+            INSERT INTO prontuarios (id, number, unityId) VALUES (1, 100, 1);
+            INSERT INTO reunions (id, name, status) VALUES (1, 'Reunião teste', 'finished');").unwrap();
+        conn
+    }
+
+    fn legacy_payload() -> Atendimento {
+        serde_json::from_value(serde_json::json!({
+            "prontuarioId": 1, "prontuarioNumber": 100, "reunionId": 1,
+            "date": "2026-11-12", "aprovedValue": false, "value": 150.5,
+            "foodBasketQuantity": 2, "onlyClothes": false, "emergency": false,
+            "representacao": false, "devolvido": false, "repeat": false,
+            "ministerio": false, "roupas": false
+        })).unwrap()
+    }
+
+    #[test]
+    fn legacy_migration_defaults_to_zero_and_is_idempotent() {
+        let conn = test_db();
+        conn.execute_batch("ALTER TABLE atendimentos DROP COLUMN clothesValue;
+            INSERT INTO atendimentos (prontuarioId, reunionId, date, value, prontuarioNumber)
+            VALUES (1, 1, '2026-11-12', 150.5, 100);").unwrap();
+        run_migrations(&conn).unwrap();
+        run_migrations(&conn).unwrap();
+        let record = get_all_atendimentos(&conn).unwrap().remove(0);
+        assert_eq!(record.clothes_value, 0.0);
+        assert_eq!(record.value, 150.5);
+        assert_eq!(legacy_payload().clothes_value, 0.0);
+    }
+
+    #[test]
+    fn clothes_round_trip_preserves_financial_value_and_flags() {
+        let conn = test_db();
+        let mut data = legacy_payload();
+        data.clothes_value = 45.75;
+        let mut saved = create_atendimento(&conn, data).unwrap();
+        assert_eq!(saved.clothes_value, 45.75);
+        saved.clothes_value = 87.19;
+        update_atendimento(&conn, saved.clone()).unwrap();
+        for record in [
+            get_atendimento_by_id(&conn, saved.id.unwrap()).unwrap().unwrap(),
+            get_atendimentos_by_reunion(&conn, 1).unwrap().remove(0),
+            get_atendimentos_by_prontuario(&conn, 1).unwrap().remove(0),
+            get_all_atendimentos(&conn).unwrap().remove(0),
+        ] {
+            assert_eq!(record.clothes_value, 87.19);
+            assert_eq!(record.value, 150.5);
+            assert_eq!(record.food_basket_quantity, 2);
+            assert!(!record.roupas && !record.only_clothes);
+        }
+        conn.execute("UPDATE reunions SET status='in_progress' WHERE id=1", []).unwrap();
+        assert_eq!(get_atendimento_by_id(&conn, saved.id.unwrap()).unwrap().unwrap().clothes_value, 87.19);
+        conn.execute("UPDATE reunions SET status='finished' WHERE id=1", []).unwrap();
+        assert_eq!(get_atendimento_by_id(&conn, saved.id.unwrap()).unwrap().unwrap().clothes_value, 87.19);
+        saved.clothes_value = 0.0;
+        assert_eq!(update_atendimento(&conn, saved).unwrap().clothes_value, 0.0);
+        run_migrations(&conn).unwrap();
+    }
+
+    #[test]
+    fn rejects_negative_and_non_finite_clothes_values() {
+        let conn = test_db();
+        let saved = create_atendimento(&conn, legacy_payload()).unwrap();
+        for value in [-0.01, f64::NAN, f64::INFINITY] {
+            let mut invalid = saved.clone();
+            invalid.clothes_value = value;
+            assert!(create_atendimento(&conn, invalid.clone()).is_err());
+            assert!(update_atendimento(&conn, invalid).is_err());
+        }
+        assert_eq!(get_all_atendimentos(&conn).unwrap().len(), 1);
+    }
 }

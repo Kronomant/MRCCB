@@ -42,6 +42,7 @@ declare global {
     date: string
     aprovedValue: boolean
     value: number
+    clothesValue: number
     foodBasketQuantity: number
     onlyClothes: boolean
     emergency: boolean

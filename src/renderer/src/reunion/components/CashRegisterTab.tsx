@@ -9,7 +9,7 @@ import {
   Separator,
   Grid,
   GridItem,
-  SimpleGrid,
+  SimpleGrid
 } from '@chakra-ui/react'
 import {
   CashCountGrid,
@@ -32,7 +32,7 @@ import {
   FiTrendingDown,
   FiActivity,
   FiUnlock,
-  FiHelpCircle,
+  FiHelpCircle
 } from 'react-icons/fi'
 import { useTutorialContext } from '../../contexts/TutorialContext'
 
@@ -57,10 +57,10 @@ type TabView = 'opening' | 'transactions' | 'closing' | 'summary'
 type StepState = 'active' | 'completed' | 'locked'
 
 const STEPS: { key: TabView; label: string }[] = [
-  { key: 'opening',      label: 'Abertura'    },
+  { key: 'opening', label: 'Abertura' },
   { key: 'transactions', label: 'Lançamentos' },
-  { key: 'closing',      label: 'Fechamento'  },
-  { key: 'summary',      label: 'Resumo'      },
+  { key: 'closing', label: 'Fechamento' },
+  { key: 'summary', label: 'Resumo' }
 ]
 
 function resolveStepState(
@@ -86,21 +86,18 @@ const CashStatCard: React.FC<{
   accent: string
   icon: React.ElementType
 }> = ({ label, value, accent, icon: Icon }) => (
-  <Box
-    bg="bg.subtle"
-    borderTopWidth="3px"
-    borderTopColor={accent}
-    px={4}
-    py={3}
-    rounded="md"
-    border="1px solid"
-    borderColor="border"
-  >
+  <Box bg="bg.subtle" px={4} py={3} rounded="md" border="1px solid" borderColor="border">
     <Flex justify="space-between" align="center" mb={1}>
-      <Text fontSize="xs" color="fg.muted" fontWeight="medium">{label}</Text>
-      <Box color={accent}><Icon size={14} /></Box>
+      <Text fontSize="xs" color="fg.muted" fontWeight="medium">
+        {label}
+      </Text>
+      <Box color={accent}>
+        <Icon size={14} />
+      </Box>
     </Flex>
-    <Text fontWeight="bold" fontSize="lg" lineHeight="tight">{value}</Text>
+    <Text fontWeight="bold" fontSize="lg" lineHeight="tight">
+      {value}
+    </Text>
   </Box>
 )
 
@@ -110,7 +107,16 @@ const CashStepper: React.FC<{
   onNavigate: (v: TabView) => void
   onHelpClick: () => void
 }> = ({ currentView, cashRegister, onNavigate, onHelpClick }) => (
-  <Flex id="cash-stepper" align="center" mb={6} p={4} bg="bg.subtle" rounded="lg" border="1px solid" borderColor="border">
+  <Flex
+    id="cash-stepper"
+    align="center"
+    mb={3}
+    p={4}
+    bg="bg.subtle"
+    rounded="lg"
+    border="1px solid"
+    borderColor="border"
+  >
     {STEPS.map((step, index) => {
       const state = resolveStepState(step.key, currentView, cashRegister)
       const isClickable = state === 'completed'
@@ -148,7 +154,9 @@ const CashStepper: React.FC<{
               fontSize="xs"
               fontWeight={state === 'active' ? 'bold' : 'medium'}
               whiteSpace="nowrap"
-              color={state === 'active' ? 'blue.500' : state === 'completed' ? 'green.500' : 'fg.subtle'}
+              color={
+                state === 'active' ? 'blue.500' : state === 'completed' ? 'green.500' : 'fg.subtle'
+              }
             >
               {step.label}
             </Text>
@@ -191,7 +199,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
   records = [],
   unities = [],
   prontuarios = [],
-  basketValue = 0,
+  basketValue = 0
 }) => {
   const {
     cashRegister,
@@ -202,19 +210,9 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
     reopenCashRegister
   } = useCashRegister(reunionId)
 
-  const {
-    tickets,
-    totalTickets,
-    createTicket,
-    deleteTicket
-  } = useCashTickets(reunionId)
+  const { tickets, totalTickets, createTicket, deleteTicket } = useCashTickets(reunionId)
 
-  const {
-    expenses,
-    totalExpenses,
-    createExpense,
-    deleteExpense
-  } = useCashExpenses(reunionId)
+  const { expenses, totalExpenses, createExpense, deleteExpense } = useCashExpenses(reunionId)
 
   const { startTutorial, hasSeenTutorial } = useTutorialContext()
 
@@ -341,29 +339,49 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
   if (view === 'opening') {
     return (
       <Stack gap={0} h="100%">
-        <CashStepper currentView={view} cashRegister={cashRegister} onNavigate={setView} onHelpClick={handleHelpClick} />
+        <CashStepper
+          currentView={view}
+          cashRegister={cashRegister}
+          onNavigate={setView}
+          onHelpClick={handleHelpClick}
+        />
         <Box flex="1" overflowY="auto" minH="0" pb={4}>
-          <Grid templateColumns="repeat(12, 1fr)" gap={6}>
-            <GridItem colSpan={7}>
+          <Grid templateColumns={{ base: '1fr', lg: 'repeat(12, minmax(0, 1fr))' }} gap={3}>
+            <GridItem colSpan={{ base: 1, lg: 7 }}>
               <CashCountGrid
-                onTotalChange={(total: number) => setOpeningValues(prev => ({ ...prev, openingValue: total }))}
+                onTotalChange={(total: number) =>
+                  setOpeningValues((prev) => ({ ...prev, openingValue: total }))
+                }
                 onCountsChange={setOpeningCounts}
                 initialCounts={openingCounts}
               />
             </GridItem>
-            <GridItem colSpan={5}>
-              <Stack gap={6} p={6} border="1px solid" borderColor="border" rounded="lg" bg="bg.subtle">
-                <Heading size="md">{cashRegister ? 'Editar Abertura' : 'Abertura de Caixa'}</Heading>
+            <GridItem colSpan={{ base: 1, lg: 5 }}>
+              <Stack
+                gap={3}
+                p={4}
+                border="1px solid"
+                borderColor="border"
+                rounded="lg"
+                bg="bg.subtle"
+              >
+                <Heading size="md">
+                  {cashRegister ? 'Editar Abertura' : 'Abertura de Caixa'}
+                </Heading>
                 <Stack gap={4}>
                   <CurrencyInput
                     label="Valor Total em Caixa"
                     value={openingValues.openingValue}
-                    onChange={(val: number) => setOpeningValues(prev => ({ ...prev, openingValue: val }))}
+                    onChange={(val: number) =>
+                      setOpeningValues((prev) => ({ ...prev, openingValue: val }))
+                    }
                   />
                   <CurrencyInput
                     label="Valor Disponibilizado para Reunião"
                     value={openingValues.availableValue}
-                    onChange={(val: number) => setOpeningValues(prev => ({ ...prev, availableValue: val }))}
+                    onChange={(val: number) =>
+                      setOpeningValues((prev) => ({ ...prev, availableValue: val }))
+                    }
                   />
                   <Text fontSize="sm" color="fg.muted">
                     O valor disponibilizado será a base para o cálculo de saldo final (Entradas).
@@ -371,7 +389,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
                   {cashRegister ? (
                     <Button
                       colorPalette="blue"
-                      size="lg"
+                      size="sm"
                       onClick={handleUpdateOpening}
                       loading={updateOpening.isPending}
                       disabled={openingValues.availableValue <= 0}
@@ -381,7 +399,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
                   ) : (
                     <Button
                       colorPalette="blue"
-                      size="lg"
+                      size="sm"
                       onClick={handleCreateOpening}
                       loading={createCashRegister.isPending}
                       disabled={openingValues.availableValue <= 0}
@@ -402,10 +420,14 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
   if (view === 'transactions') {
     return (
       <Stack gap={0} h="100%">
-        <CashStepper currentView={view} cashRegister={cashRegister} onNavigate={setView} onHelpClick={handleHelpClick} />
+        <CashStepper
+          currentView={view}
+          cashRegister={cashRegister}
+          onNavigate={setView}
+          onHelpClick={handleHelpClick}
+        />
         <Box flex="1" overflowY="auto" minH="0" pb={4}>
-
-          <SimpleGrid columns={4} gap={3} mb={6}>
+          <SimpleGrid columns={{ base: 2, lg: 4 }} gap={3} mb={3}>
             <CashStatCard
               label="Saldo Disponível"
               value={formatBRL(saldoDisponivel)}
@@ -435,77 +457,77 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
           <Flex
             justify="space-between"
             align="center"
-            mb={5}
+            mb={3}
             p={4}
             bg="bg.subtle"
             border="1px solid"
             borderColor="border"
-            borderLeft="4px solid"
-            borderLeftColor="blue.500"
             rounded="md"
           >
             <Box>
               <Heading size="sm">Controle de Fluxo</Heading>
-              <Text color="fg.muted" fontSize="sm">Registre as passagens e notas de gasto da reunião.</Text>
+              <Text color="fg.muted" fontSize="sm">
+                Registre as passagens e notas de gasto da reunião.
+              </Text>
             </Box>
-            <Button colorPalette="orange" variant="outline" size="sm" onClick={() => setView('closing')}>
+            <Button
+              colorPalette="orange"
+              variant="outline"
+              size="sm"
+              onClick={() => setView('closing')}
+            >
               <FiLock style={{ marginRight: '8px' }} /> Fechar Caixa
             </Button>
           </Flex>
 
-          <Grid templateColumns="repeat(2, 1fr)" gap={6}>
+          <Grid templateColumns={{ base: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }} gap={3}>
             <GridItem>
-              <Box
-                h="100%"
-                border="1px solid"
-                borderColor="border"
-                borderTop="3px solid"
-                borderTopColor="blue.500"
-                rounded="lg"
-                p={4}
-              >
+              <Box h="100%" border="1px solid" borderColor="border" rounded="lg" p={4}>
                 <Box mb={4}>
-                  <Heading size="sm" color="blue.500">Passagens de Voluntários</Heading>
-                  <Text fontSize="xs" color="fg.muted">Transporte de voluntários em trânsito</Text>
+                  <Heading size="sm" color="blue.500">
+                    Passagens de Voluntários
+                  </Heading>
+                  <Text fontSize="xs" color="fg.muted">
+                    Transporte de voluntários em trânsito
+                  </Text>
                 </Box>
                 <CashTicketForm
                   tickets={tickets}
-                  onAdd={(data: any) => createTicket.mutate({
-                    ...data,
-                    reunionId,
-                    cashRegisterId: cashRegister!.id
-                  })}
+                  onAdd={(data: any) =>
+                    createTicket.mutate({
+                      ...data,
+                      reunionId,
+                      cashRegisterId: cashRegister!.id
+                    })
+                  }
                   onDelete={(id: number) => deleteTicket.mutate(id)}
                 />
               </Box>
             </GridItem>
             <GridItem>
-              <Box
-                h="100%"
-                border="1px solid"
-                borderColor="border"
-                borderTop="3px solid"
-                borderTopColor="orange.500"
-                rounded="lg"
-                p={4}
-              >
+              <Box h="100%" border="1px solid" borderColor="border" rounded="lg" p={4}>
                 <Box mb={4}>
-                  <Heading size="sm" color="orange.500">Notas de Gasto</Heading>
-                  <Text fontSize="xs" color="fg.muted">Despesas avulsas com nota fiscal</Text>
+                  <Heading size="sm" color="orange.500">
+                    Notas de Gasto
+                  </Heading>
+                  <Text fontSize="xs" color="fg.muted">
+                    Despesas avulsas com nota fiscal
+                  </Text>
                 </Box>
                 <CashExpenseForm
                   expenses={expenses}
-                  onAdd={(data: any) => createExpense.mutate({
-                    ...data,
-                    reunionId,
-                    cashRegisterId: cashRegister!.id
-                  })}
+                  onAdd={(data: any) =>
+                    createExpense.mutate({
+                      ...data,
+                      reunionId,
+                      cashRegisterId: cashRegister!.id
+                    })
+                  }
                   onDelete={(id: number) => deleteExpense.mutate(id)}
                 />
               </Box>
             </GridItem>
           </Grid>
-
         </Box>
       </Stack>
     )
@@ -515,18 +537,23 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
   if (view === 'closing') {
     return (
       <Stack gap={0} h="100%">
-        <CashStepper currentView={view} cashRegister={cashRegister} onNavigate={setView} onHelpClick={handleHelpClick} />
+        <CashStepper
+          currentView={view}
+          cashRegister={cashRegister}
+          onNavigate={setView}
+          onHelpClick={handleHelpClick}
+        />
         <Box flex="1" overflowY="auto" minH="0" pb={4}>
-          <Grid templateColumns="repeat(12, 1fr)" gap={6}>
-            <GridItem colSpan={7}>
+          <Grid templateColumns={{ base: '1fr', lg: 'repeat(12, minmax(0, 1fr))' }} gap={3}>
+            <GridItem colSpan={{ base: 1, lg: 7 }}>
               <CashCountGrid
                 onTotalChange={(total: number) => setClosingPhysicalValue(total)}
                 onCountsChange={setClosingCounts}
                 initialCounts={closingCounts}
               />
             </GridItem>
-            <GridItem colSpan={5}>
-              <Stack gap={6}>
+            <GridItem colSpan={{ base: 1, lg: 5 }}>
+              <Stack gap={3}>
                 <CashClosingSummary
                   availableValue={cashRegister!.availableValue}
                   totalAttendances={summary.totalGasto}
@@ -537,7 +564,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
                 />
                 <Button
                   colorPalette="red"
-                  size="lg"
+                  size="sm"
                   onClick={handleClose}
                   loading={closeCashRegister.isPending}
                 >
@@ -555,7 +582,12 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
   if (view === 'summary') {
     return (
       <Stack gap={0} h="100%">
-        <CashStepper currentView={view} cashRegister={cashRegister} onNavigate={setView} onHelpClick={handleHelpClick} />
+        <CashStepper
+          currentView={view}
+          cashRegister={cashRegister}
+          onNavigate={setView}
+          onHelpClick={handleHelpClick}
+        />
         <Box flex="1" overflowY="auto" minH="0" pb={4}>
           <Flex justify="space-between" align="center" mb={4}>
             <Box>
@@ -563,7 +595,12 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
               <Text color="fg.muted">O relatório financeiro desta reunião está pronto.</Text>
             </Box>
             <Flex gap={2}>
-              <Button colorPalette="orange" variant="outline" onClick={handleReopen} loading={reopenCashRegister.isPending}>
+              <Button
+                colorPalette="orange"
+                variant="outline"
+                onClick={handleReopen}
+                loading={reopenCashRegister.isPending}
+              >
                 <FiUnlock style={{ marginRight: '8px' }} /> Reabrir Caixa
               </Button>
               <Button colorPalette="green" onClick={() => setIsPDFModalOpen(true)}>
@@ -572,7 +609,7 @@ export const CashRegisterTab: React.FC<CashRegisterTabProps> = ({
             </Flex>
           </Flex>
 
-          <Separator mb={6} />
+          <Separator mb={3} />
 
           <Box maxW="600px" mx="auto" w="100%">
             <CashClosingSummary

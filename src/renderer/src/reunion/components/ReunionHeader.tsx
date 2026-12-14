@@ -1,63 +1,84 @@
-import { Button, Flex, Text } from '@chakra-ui/react';
-import { PageHeader } from '@shared/components';
-import { Tooltip } from '../../shared/components/ui/tooltip';
-import { FiFileText } from 'react-icons/fi';
-import { format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { Button, Flex, Text } from '@chakra-ui/react'
+import { PageHeader } from '@shared/components'
+import { Tooltip } from '../../shared/components/ui/tooltip'
+import { FiFileText } from 'react-icons/fi'
 
 interface ReunionHeaderProps {
-  dateString?: string;
-  isClosed: boolean;
-  onNavigateBack: () => void;
-  onOpenCloseModal: () => void;
-  onOpenReopenModal: () => void;
-  onOpenProtocolModal: () => void;
-  onOpenValuesProtocolModal: () => void;
+  name?: string
+  dateString?: string
+  isClosed: boolean
+  onNavigateBack: () => void
+  onOpenCloseModal: () => void
+  onOpenReopenModal: () => void
+  onOpenProtocolModal: () => void
+  onOpenValuesProtocolModal: () => void
 }
 
 export const ReunionHeader = ({
+  name,
   dateString,
   isClosed,
   onNavigateBack,
   onOpenCloseModal,
   onOpenReopenModal,
   onOpenProtocolModal,
-  onOpenValuesProtocolModal,
+  onOpenValuesProtocolModal
 }: ReunionHeaderProps) => {
   const formattedDate = dateString
-    ? format(parseISO(dateString), "d 'de' MMMM 'de' yyyy", { locale: ptBR }).replace(
-        /de ([a-z])/g,
-        (match) => match.replace(match[3], match[3].toUpperCase())
+    ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(
+        new Date(dateString)
       )
-    : '';
+    : ''
 
   return (
-    <PageHeader title="Reunião" onBack={onNavigateBack}>
-      <Text color="fg.muted" fontSize="md" ml={4}>
-        {formattedDate}
-      </Text>
+    <PageHeader
+      title={name || 'Reunião'}
+      onBack={onNavigateBack}
+      description={
+        <Flex gap={2} wrap="wrap">
+          <Text fontSize="sm" color={isClosed ? 'fg.muted' : 'blue.fg'}>
+            {isClosed ? 'Encerrada' : 'Em andamento'}
+          </Text>
+          <Text color="fg.muted" fontSize="sm">
+            {formattedDate}
+          </Text>
+        </Flex>
+      }
+    >
       {!isClosed && (
-        <Button colorScheme="red" ml={4} onClick={onOpenCloseModal}>
+        <Button colorPalette="red" onClick={onOpenCloseModal}>
           Encerrar Reunião
         </Button>
       )}
       {isClosed && (
-        <Flex gap={4}>
-          <Button colorScheme="blue" variant="outline" onClick={onOpenReopenModal}>
+        <Flex gap={2} wrap="wrap">
+          <Button colorPalette="blue" variant="outline" onClick={onOpenReopenModal}>
             Reabrir Reunião
           </Button>
           <Tooltip content="Gerar protocolo da reunião">
-            <Button colorScheme="green" onClick={onOpenProtocolModal}>
+            <Button
+              colorPalette="green"
+              bg="green.700"
+              color="white"
+              _hover={{ bg: 'green.800' }}
+              onClick={onOpenProtocolModal}
+            >
               <FiFileText /> Gerar Protocolo
             </Button>
           </Tooltip>
           <Tooltip content="Gerar protocolo detalhado com valores">
-            <Button colorScheme="teal" onClick={onOpenValuesProtocolModal}>
+            <Button
+              colorPalette="teal"
+              bg="teal.700"
+              color="white"
+              _hover={{ bg: 'teal.800' }}
+              onClick={onOpenValuesProtocolModal}
+            >
               <FiFileText /> Resultado da reunião
             </Button>
           </Tooltip>
         </Flex>
       )}
     </PageHeader>
-  );
-};
+  )
+}

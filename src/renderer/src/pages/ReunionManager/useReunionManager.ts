@@ -2,10 +2,10 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useQuery } from '@tanstack/react-query'
 import { ReunionStatus } from '../../types/reunion-status'
 import { useReunions } from '../../hooks/reunion/useReunions'
 import { reunionFormSchema, ReunionFormData } from '../../schemas/reunionSchema'
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 
 const defaultReunion: Reunion = {
   id: 0,
@@ -27,7 +27,6 @@ export function useReunionManager() {
   const [endDateInput, setEndDateInput] = useState('')
   const [statusInput, setStatusInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  const [filteredReunions, setFilteredReunions] = useState<Reunion[]>([])
   const [activeFilter, setActiveFilter] = useState<
     { startDate?: string; endDate?: string; status?: string; search?: string } | undefined
   >(undefined)
@@ -38,17 +37,23 @@ export function useReunionManager() {
     handleSubmit,
     reset,
     control,
-    formState: { errors, isSubmitting }
+    formState: { errors, isSubmitting, isDirty }
   } = useForm<ReunionFormData>({
     resolver: zodResolver(reunionFormSchema),
     defaultValues: defaultReunion
   })
 
   const { reunions, createReunion, updateReunion, deleteReunion } = useReunions(activeFilter)
+  useUnsavedChanges(drawerOpen && isDirty && !isSubmitting)
 
   const displayedReunions: Reunion[] = useMemo(
-    () => (filteredReunions.length > 0 ? filteredReunions : reunions.data ?? []),
-    [filteredReunions, reunions.data]
+    () =>
+      (reunions.data ?? []).filter((reunion) =>
+        reunion.name
+          .toLocaleLowerCase('pt-BR')
+          .includes(searchQuery.trim().toLocaleLowerCase('pt-BR'))
+      ),
+    [searchQuery, reunions.data]
   )
 
   const handleFilter = () => {
@@ -62,17 +67,19 @@ export function useReunionManager() {
 
   const handleSearch = (query: string) => {
     setSearchQuery(query)
-    const filtered = reunions?.data || []
-    setFilteredReunions(
-      filtered.filter((reunion) => reunion.name.toLowerCase().includes(query.toLowerCase()))
-    )
-    setActiveFilter((prev) => ({
-      ...prev,
-      search: query || undefined
-    }))
+  }
+
+  const clearFilters = () => {
+    setSearchQuery('')
+    setStartDateInput('')
+    setEndDateInput('')
+    setStatusInput('')
+    setActiveFilter(undefined)
   }
 
   const handleRowClick = (reunion: Reunion) => {
+    if (drawerOpen && isDirty && !window.confirm('Descartar as alterações não salvas?')) return
+    setEditError(null)
     setSelectedReunion(reunion)
     reset(reunion)
     setIsEditMode(false)
@@ -82,13 +89,19 @@ export function useReunionManager() {
   const handleDelete = async () => {
     if (selectedReunion.id && selectedReunion.id !== 0) {
       if (confirm('Tem certeza que deseja excluir esta reunião?')) {
-        await deleteReunion.mutateAsync(selectedReunion.id)
-        handleCloseDrawer()
+        try {
+          await deleteReunion.mutateAsync(selectedReunion.id)
+          handleCloseDrawer()
+        } catch {
+          setEditError('Não foi possível excluir esta reunião. Tente novamente.')
+        }
       }
     }
   }
 
   const handleAddNew = () => {
+    if (drawerOpen && isDirty && !window.confirm('Descartar as alterações não salvas?')) return
+    setEditError(null)
     setSelectedReunion(defaultReunion)
     reset(defaultReunion)
     setIsEditMode(true)
@@ -96,17 +109,22 @@ export function useReunionManager() {
   }
 
   const handleStartOrAccess = async () => {
-    if (selectedReunion.status === ReunionStatus.NEW) {
-      await updateReunion.mutateAsync({
-        ...selectedReunion,
-        status: ReunionStatus.IN_PROGRESS
-      })
-      setSelectedReunion((prev) => ({ ...prev, status: ReunionStatus.IN_PROGRESS }))
-    } else if (
-      selectedReunion.status === ReunionStatus.IN_PROGRESS ||
-      selectedReunion.status === ReunionStatus.FINISHED
-    ) {
-      navigate(`/reunioes/${selectedReunion.id}`)
+    try {
+      if (selectedReunion.status === ReunionStatus.NEW) {
+        await updateReunion.mutateAsync({
+          ...selectedReunion,
+          status: ReunionStatus.IN_PROGRESS
+        })
+        setSelectedReunion((prev) => ({ ...prev, status: ReunionStatus.IN_PROGRESS }))
+        navigate(`/reunioes/${selectedReunion.id}`)
+      } else if (
+        selectedReunion.status === ReunionStatus.IN_PROGRESS ||
+        selectedReunion.status === ReunionStatus.FINISHED
+      ) {
+        navigate(`/reunioes/${selectedReunion.id}`)
+      }
+    } catch {
+      setEditError('Não foi possível iniciar a reunião. Tente novamente.')
     }
   }
 
@@ -130,6 +148,7 @@ export function useReunionManager() {
   }
 
   const handleCloseDrawer = () => {
+    setEditError(null)
     setDrawerOpen(false)
     setIsEditMode(false)
     reset(defaultReunion)
@@ -137,6 +156,7 @@ export function useReunionManager() {
   }
 
   const onSubmit = async (data: ReunionFormData) => {
+    setEditError(null)
     try {
       let savedReunion: Reunion
 
@@ -154,7 +174,7 @@ export function useReunionManager() {
       }
       setIsEditMode(false)
     } catch (error) {
-      console.error('Erro ao salvar reunião:', error)
+      setEditError('Não foi possível salvar a reunião. Seus dados foram mantidos. Tente novamente.')
     }
   }
 
@@ -188,7 +208,7 @@ export function useReunionManager() {
     if (selectedReunion.status === ReunionStatus.NEW) {
       return {
         title,
-        primaryLabel: 'Iniciar Reunião',
+        primaryLabel: 'Iniciar e acessar',
         primaryAction: handleStartOrAccess,
         secondaryLabel: 'Fechar',
         canEdit
@@ -225,7 +245,19 @@ export function useReunionManager() {
     register,
     control,
     errors,
-    isSubmitting,
+    isSubmitting:
+      isSubmitting || createReunion.isPending || updateReunion.isPending || deleteReunion.isPending,
+    isDirty,
+    isLoading: reunions.isLoading,
+    loadError: reunions.isError ? 'Não foi possível carregar as reuniões. Tente novamente.' : null,
+    retry: reunions.refetch,
+    hasFilters: !!(
+      searchQuery ||
+      activeFilter?.startDate ||
+      activeFilter?.endDate ||
+      activeFilter?.status
+    ),
+    clearFilters,
     reunions: displayedReunions,
     handleRowClick,
     handleAddNew,

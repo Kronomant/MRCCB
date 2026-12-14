@@ -1,6 +1,6 @@
 // src/renderer/src/services/atendimentoService.ts
 import { invoke } from '@tauri-apps/api/core'
-import { CreateAtendimento, UpdateAtendimento } from '../schemas/atendimentoSchema'
+import { atendimentoSchema, CreateAtendimento, UpdateAtendimento } from '../schemas/atendimentoSchema'
 
 export async function getAllAtendimentos(): Promise<Atendimento[]> {
   return await invoke<Atendimento[]>('atendimento_get_all')
@@ -19,10 +19,12 @@ export async function getAtendimentoById(id: number): Promise<Atendimento | unde
 }
 
 export async function createAtendimento(data: CreateAtendimento): Promise<Atendimento> {
-  return await invoke<Atendimento>('atendimento_create', { data })
+  const clothesValue = atendimentoSchema.shape.clothesValue.parse(data.clothesValue)
+  return await invoke<Atendimento>('atendimento_create', { data: { ...data, clothesValue } })
 }
 
 export async function updateAtendimento(data: UpdateAtendimento): Promise<Atendimento> {
+  if (data.clothesValue !== undefined) atendimentoSchema.shape.clothesValue.parse(data.clothesValue)
   return await invoke<Atendimento>('atendimento_update', { data })
 }
 

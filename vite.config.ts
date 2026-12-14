@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { readFileSync } from 'fs'
@@ -42,7 +42,7 @@ export default defineConfig({
   },
   test: {
     setupFiles: ['./src/setupTests.tsx'],
-    globals: true,
+    globals: true
   },
   clearScreen: false
 })

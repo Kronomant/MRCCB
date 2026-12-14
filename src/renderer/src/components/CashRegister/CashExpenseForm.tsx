@@ -1,14 +1,5 @@
 import React, { useState } from 'react'
-import {
-  Box,
-  Button,
-  Flex,
-  Stack,
-  Text,
-  Heading,
-  VStack,
-  Badge,
-} from '@chakra-ui/react'
+import { Box, Button, Flex, Stack, Text, Heading, VStack, Badge } from '@chakra-ui/react'
 import { Input, CurrencyInput, Select } from '@shared/components'
 import { FiPlus, FiTrash2 } from 'react-icons/fi'
 
@@ -61,10 +52,13 @@ export const CashExpenseForm: React.FC<CashExpenseFormProps> = ({
   const total = expenses.reduce((acc, e) => acc + e.value, 0)
 
   // Subtotais por categoria
-  const subtotals = expenses.reduce((acc, e) => {
-    acc[e.category] = (acc[e.category] || 0) + e.value
-    return acc
-  }, {} as Record<string, number>)
+  const subtotals = expenses.reduce(
+    (acc, e) => {
+      acc[e.category] = (acc[e.category] || 0) + e.value
+      return acc
+    },
+    {} as Record<string, number>
+  )
 
   const handleAdd = () => {
     if (formData.establishmentName === '' || formData.value <= 0) return
@@ -84,17 +78,19 @@ export const CashExpenseForm: React.FC<CashExpenseFormProps> = ({
   }))
 
   return (
-    <Stack gap={6}>
-      <Box p={5} border="1px solid" borderColor="border" rounded="md" bg="bg.subtle">
-        <Heading size="sm" mb={4}>Lançar Nota de Gasto</Heading>
-        <Stack gap={4}>
+    <Stack gap={3}>
+      <Box p={3} border="1px solid" borderColor="border" rounded="md" bg="bg.subtle">
+        <Heading size="sm" mb={3}>
+          Lançar Nota de Gasto
+        </Heading>
+        <Stack gap={3}>
           <Input
             label="Estabelecimento"
             value={formData.establishmentName}
             onChange={(e) => setFormData({ ...formData, establishmentName: e.target.value })}
             disabled={isReadOnly}
           />
-          <Flex gap={4}>
+          <Flex gap={3}>
             <Box flex={1}>
               <Select
                 label="Categoria"
@@ -126,7 +122,7 @@ export const CashExpenseForm: React.FC<CashExpenseFormProps> = ({
             disabled={isReadOnly}
           />
           <Button
-            colorScheme="blue"
+            colorPalette="blue"
             onClick={handleAdd}
             disabled={formData.establishmentName === '' || formData.value <= 0 || isReadOnly}
           >
@@ -137,23 +133,35 @@ export const CashExpenseForm: React.FC<CashExpenseFormProps> = ({
 
       {expenses.length > 0 && (
         <Box>
-          <Box borderLeft="3px solid" borderLeftColor="orange.500" pl={3} mb={3}>
+          <Box mb={3}>
             <Heading size="sm">Resumo por Categoria</Heading>
           </Box>
-          <Flex gap={4} wrap="wrap" mb={6}>
+          <Flex gap={4} wrap="wrap" mb={3}>
             {Object.entries(subtotals).map(([cat, val]) => (
-              <Box key={cat} p={3} rounded="md" bg="bg.muted" border="1px solid" borderColor="border" minW="150px">
+              <Box
+                key={cat}
+                p={3}
+                rounded="md"
+                bg="bg.muted"
+                border="1px solid"
+                borderColor="border"
+                minW="150px"
+              >
                 <Text fontSize="xs" color="fg.muted" textTransform="uppercase" fontWeight="bold">
                   {CATEGORY_LABELS[cat as ExpenseCategory]}
                 </Text>
-                <Text fontWeight="bold">R$ {val.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</Text>
+                <Text fontWeight="bold">
+                  R$ {val.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </Text>
               </Box>
             ))}
           </Flex>
 
           <Flex justify="space-between" align="baseline" mb={3}>
             <Heading size="sm">Registros</Heading>
-            <Text fontWeight="bold">Total Geral: R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</Text>
+            <Text fontWeight="bold">
+              Total Geral: R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            </Text>
           </Flex>
 
           <VStack gap={2} align="stretch">
@@ -174,18 +182,23 @@ export const CashExpenseForm: React.FC<CashExpenseFormProps> = ({
                     </Badge>
                   </Flex>
                   <Text fontSize="xs" color="fg.muted">
-                    {e.nfeNumber ? `NF-e: ${e.nfeNumber}` : 'Sem NF-e'} 
+                    {e.nfeNumber ? `NF-e: ${e.nfeNumber}` : 'Sem NF-e'}
                     {e.notes && ` • ${e.notes}`}
                   </Text>
                 </Box>
                 <Flex align="center" gap={4}>
-                  <Text fontWeight="bold">R$ {e.value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</Text>
+                  <Text fontWeight="bold">
+                    R$ {e.value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </Text>
                   {!isReadOnly && e.id && (
                     <Button
-                      size="xs"
+                      size="sm"
                       colorPalette="red"
                       variant="ghost"
-                      onClick={() => onDelete(e.id!)}
+                      aria-label={`Excluir nota de ${e.establishmentName}`}
+                      onClick={() => {
+                        if (window.confirm('Excluir esta nota de gasto?')) onDelete(e.id!)
+                      }}
                     >
                       <FiTrash2 />
                     </Button>

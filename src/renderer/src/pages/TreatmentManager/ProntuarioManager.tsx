@@ -1,7 +1,6 @@
 import {
   Button,
   Flex,
-  InputGroup,
   Tag,
   Stack,
   Text,
@@ -14,260 +13,157 @@ import {
   SelectItem,
   SelectItemText,
   SelectPositioner,
-  Portal
+  Portal,
+  NativeSelect,
+  Field,
+  Checkbox,
+  SimpleGrid
 } from '@chakra-ui/react'
-import { PageHeader, PageContainer, SyncButton } from '@shared/components'
-import { FiSearch, FiEye, FiEdit } from 'react-icons/fi'
-import { BaseTable } from '../../shared/components/Table/BaseTable'
-import { DrawerForm } from '../../shared/components/DrawerForm'
+import {
+  PageHeader,
+  PageContainer,
+  SyncButton,
+  BaseTable,
+  DrawerForm,
+  Input
+} from '@shared/components'
+import { OperationWorkspace } from '../../shared/components/OperationWorkspace'
+import { FiEye, FiEdit } from 'react-icons/fi'
 import { useState, useEffect } from 'react'
-import { Input } from '../../shared/components/Input'
 import { useProntuarios } from '../../hooks/prontuario'
 import { useUnities } from '../../hooks/unity'
 import { createListCollection } from '@ark-ui/react/collection'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createProntuarioSchema, CreateProntuario } from '../../schemas/prontuarioSchema'
 import { ProntuarioDetail } from './ProntuarioDetail'
 import { useTutorialContext } from '../../contexts/TutorialContext'
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 
-// Importar o tipo Prontuario do global.d.ts
-type Prontuario = globalThis.Prontuario
-type Column<T> = globalThis.Column<T>
-
-const statusMap = {
-  active: { label: 'Ativo', colorScheme: 'green' },
-  inactive: { label: 'Inativo', colorScheme: 'gray' }
-}
-
-const getStatusColor = (prontuario: Prontuario) => {
-  switch (prontuario.status) {
-    case 'active':
-      return 'green'
-    case 'inactive':
-      return 'gray'
-    default:
-      return 'gray'
-  }
-}
-
-const getStatusLabel = (prontuario: Prontuario) => {
-  switch (prontuario.status) {
-    case 'active':
-      return 'Ativo'
-    case 'inactive':
-      return 'Inativo'
-    default:
-      return 'Indefinido'
-  }
-}
-
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('pt-BR')
-}
-
-const InfoSection: React.FC<{ prontuario: Prontuario }> = ({ prontuario }) => {
-  const { unities } = useUnities()
-  const unityName =
-    unities.find((u) => u.id === prontuario.unityId)?.name || `Unidade ${prontuario.unityId}`
-  const statusInfo = statusMap[prontuario.status] || {
-    label: prontuario.status,
-    colorScheme: 'gray'
-  }
-
-  return (
-    <Stack color="fg" gap={2} mb={6}>
-      <Text>
-        <b>Status:</b> <Tag.Root colorPalette={statusInfo.colorScheme}>{statusInfo.label}</Tag.Root>
-      </Text>
-      <Text>
-        <b>Número:</b> {prontuario.number}
-      </Text>
-      <Text>
-        <b>Unidade:</b> {unityName}
-      </Text>
-      <Text>
-        <b>Ministério:</b> {prontuario.ministry ? 'Sim' : 'Não'}
-      </Text>
-      <Text>
-        <b>Criado em:</b> {formatDate(prontuario.createdAt)}
-      </Text>
-      {prontuario.updatedAt && (
-        <Text>
-          <b>Atualizado em:</b> {formatDate(prontuario.updatedAt)}
-        </Text>
-      )}
-    </Stack>
-  )
-}
-
-const defaultFormValues: CreateProntuario = {
-  number: 0,
-  unityId: 1,
-  ministry: false,
-  status: 'active'
-}
+const defaults: CreateProntuario = { number: 0, unityId: 1, ministry: false, status: 'active' }
+const date = (value: string) => new Date(value).toLocaleDateString('pt-BR')
 
 export const ProntuarioManager = () => {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [editingProntuario, setEditingProntuario] = useState<Prontuario | null>(null)
-  const [selectedProntuarioId, setSelectedProntuarioId] = useState<number | null>(null)
-  const [isDetailOpen, setIsDetailOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [editing, setEditing] = useState<Prontuario | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [detailOpen, setDetailOpen] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const { startTutorial, hasSeenTutorial } = useTutorialContext()
-
-  useEffect(() => {
-    if (!hasSeenTutorial('prontuarioManager')) {
-      startTutorial('prontuarioManager')
-    }
-  }, [])
-
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors }
+    control,
+    formState: { errors, isDirty, isSubmitting }
   } = useForm<CreateProntuario>({
     resolver: zodResolver(createProntuarioSchema),
-    defaultValues: defaultFormValues
+    defaultValues: defaults
   })
-
-  const { prontuarios, createProntuario, updateProntuario, deleteProntuario } = useProntuarios()
-
+  const { prontuarios, createProntuario, updateProntuario, isLoading, loadError, refetch } =
+    useProntuarios()
   const { unities } = useUnities()
-
-  const isLoading = false // TODO: Implementar loading state
-  const prontuariosData = prontuarios || []
-
-  const filteredProntuarios = prontuariosData.filter(
-    (prontuario: Prontuario) =>
-      prontuario.number.toString().includes(searchTerm) ||
-      prontuario.id.toString().includes(searchTerm) ||
-      (prontuario.hasPendingDelivery ? 'pendente' : 'em dia').includes(searchTerm.toLowerCase())
-  )
-
-  const onSubmit = async (data: CreateProntuario) => {
-    try {
-      if (editingProntuario) {
-        await updateProntuario.mutateAsync({ id: editingProntuario.id, ...data })
-      } else {
-        await createProntuario.mutateAsync(data)
-      }
-      setIsDrawerOpen(false)
-      setEditingProntuario(null)
-      reset()
-    } catch (error) {
-      console.error('Erro ao salvar prontuário:', error)
-    }
+  useUnsavedChanges(open && isDirty && !isSubmitting)
+  const units = createListCollection({
+    items: unities.map((unit) => ({ label: unit.name, value: String(unit.id) }))
+  })
+  useEffect(() => {
+    if (!hasSeenTutorial('prontuarioManager')) startTutorial('prontuarioManager')
+  }, [])
+  const canSwitch = () => !open || !isDirty || window.confirm('Descartar as alterações não salvas?')
+  const close = () => {
+    setOpen(false)
+    setEditing(null)
+    reset(defaults)
+    setSaveError(null)
   }
-
-  const handleView = (prontuario: Prontuario) => {
-    setSelectedProntuarioId(prontuario.id)
-    setIsDetailOpen(true)
-  }
-
-  const handleEdit = (prontuario: Prontuario) => {
-    setEditingProntuario(prontuario)
-    reset({
-      number: prontuario.number,
-      unityId: prontuario.unityId,
-      ministry: prontuario.ministry,
-      status: prontuario.status
-    })
-    setIsDrawerOpen(true)
-  }
-
-  const handleEditFromDetail = (prontuario: Prontuario) => {
-    setIsDetailOpen(false)
-    handleEdit(prontuario)
-  }
-
-  const handleDelete = async (prontuario: Prontuario) => {
-    const confirmed = window.confirm(
-      `Tem certeza que deseja excluir o prontuário #${prontuario.number}?`
+  const edit = (item: Prontuario | null) => {
+    if (!canSwitch()) return
+    setEditing(item)
+    reset(
+      item
+        ? {
+            number: item.number,
+            unityId: item.unityId,
+            ministry: item.ministry,
+            status: item.status
+          }
+        : defaults
     )
-    if (confirmed) {
-      try {
-        await deleteProntuario.mutateAsync(prontuario.id)
-      } catch (error) {
-        console.error('Erro ao deletar prontuário:', error)
-      }
+    setSaveError(null)
+    setOpen(true)
+  }
+  const view = (item: Prontuario) => {
+    if (!canSwitch()) return
+    close()
+    setSelectedId(item.id)
+    setDetailOpen(true)
+  }
+  const submit = async (data: CreateProntuario) => {
+    setSaveError(null)
+    try {
+      if (editing) await updateProntuario.mutateAsync({ id: editing.id, ...data })
+      else await createProntuario.mutateAsync(data)
+      close()
+    } catch {
+      setSaveError(
+        'Não foi possível salvar o prontuário. Seus dados foram mantidos. Tente novamente.'
+      )
     }
   }
-
-  const handleNewProntuario = () => {
-    setEditingProntuario(null)
-    reset()
-    setIsDrawerOpen(true)
-  }
-
+  const query = search.trim().toLocaleLowerCase('pt-BR')
+  const filtered = prontuarios.filter(
+    (item) =>
+      String(item.number).includes(query) ||
+      String(item.id).includes(query) ||
+      (item.hasPendingDelivery ? 'pendente' : 'em dia').includes(query)
+  )
   const columns: Column<Prontuario>[] = [
     { header: 'Número', accessor: 'number' },
     {
       header: 'Status',
-      accessor: 'status',
-      customRender: (row: Prontuario) => {
-        return (
-          <Tag.Root colorPalette={getStatusColor(row)} size="sm">
-            {getStatusLabel(row)}
-          </Tag.Root>
-        )
-      }
+      customRender: (item) => (
+        <Tag.Root colorPalette={item.status === 'active' ? 'green' : 'gray'}>
+          {item.status === 'active' ? 'Ativo' : 'Inativo'}
+        </Tag.Root>
+      )
     },
     {
       header: 'Pendências',
-      accessor: 'hasPendingDelivery',
-      customRender: (row: Prontuario) => {
-        return row.hasPendingDelivery ? (
-          <Tag.Root colorPalette="red" size="sm">
-            Pendente
-          </Tag.Root>
-        ) : (
-          <Tag.Root colorPalette="green" size="sm">
-            Em dia
-          </Tag.Root>
-        )
-      }
+      customRender: (item) => (
+        <Tag.Root colorPalette={item.hasPendingDelivery ? 'orange' : 'green'}>
+          {item.hasPendingDelivery ? 'Pendente' : 'Em dia'}
+        </Tag.Root>
+      )
     },
     {
       header: 'Unidade',
-      accessor: 'unityId',
-      customRender: (row: Prontuario) => {
-        const unity = unities.find((u) => u.id === row.unityId)
-        return unity ? unity.name : `Unidade ${row.unityId}`
-      }
+      customRender: (item) =>
+        unities.find((unit) => unit.id === item.unityId)?.name || `Unidade ${item.unityId}`
     },
-    {
-      header: 'Ministério',
-      accessor: 'ministry',
-      customRender: (row: Prontuario) => (row.ministry ? 'Sim' : 'Não')
-    },
-    {
-      header: 'Criado em',
-      customRender: (row: Prontuario) => formatDate(row.createdAt)
-    },
+    { header: 'Ministério', customRender: (item) => (item.ministry ? 'Sim' : 'Não') },
+    { header: 'Criado em', customRender: (item) => date(item.createdAt) },
     {
       header: 'Ações',
-      customRender: (row: Prontuario) => (
-        <Flex gap={2}>
+      customRender: (item) => (
+        <Flex gap={1}>
           <Button
-            size="sm"
             variant="ghost"
-            colorPalette="blue"
+            aria-label={`Ver prontuário ${item.number}`}
             onClick={(e) => {
               e.stopPropagation()
-              handleView(row)
+              view(item)
             }}
           >
             <FiEye />
           </Button>
           <Button
-            size="sm"
             variant="ghost"
-            colorPalette="orange"
+            aria-label={`Editar prontuário ${item.number}`}
             onClick={(e) => {
               e.stopPropagation()
-              handleEdit(row)
+              edit(item)
             }}
           >
             <FiEdit />
@@ -276,150 +172,167 @@ export const ProntuarioManager = () => {
       )
     }
   ]
-
-
-
   return (
-    <PageContainer>
+    <PageContainer isFixed display="flex" flexDirection="column" gap={3}>
       <Box id="prontuarios-header">
         <PageHeader title="Prontuários">
-          <Flex gap={2} alignItems="center">
+          <Flex gap={2} align="center">
             <SyncButton />
-            <Button id="prontuarios-add-btn" colorPalette="gray" onClick={handleNewProntuario}>
+            <Button id="prontuarios-add-btn" colorPalette="blue" onClick={() => edit(null)}>
               Adicionar prontuário
             </Button>
           </Flex>
         </PageHeader>
       </Box>
-
-      <Flex id="prontuarios-search" w="60%">
-        <InputGroup endElement={<FiSearch />}>
-          <Input
-            borderRadius="3xl"
-            label="Buscar"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </InputGroup>
+      <Flex id="prontuarios-search" gap={2} align="end" flexShrink={0}>
+        <Input
+          label="Buscar prontuário"
+          placeholder="Número, pendente ou em dia"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          width="320px"
+        />
+        {search && (
+          <Button variant="ghost" onClick={() => setSearch('')}>
+            Limpar
+          </Button>
+        )}
       </Flex>
-
-      <Flex w="100%" h="70vh">
-        <Flex w="100%" h="100%" position="relative" overflowX="hidden">
-          <Box
-            id="prontuarios-table"
-            w={isDrawerOpen ? 'calc(100% - 400px)' : '100%'}
-            h="100%"
-            transition="width 0.4s cubic-bezier(.4,0,.2,1)"
-          >
-            <BaseTable
-              drawerOpen={isDrawerOpen}
-              data={filteredProntuarios}
-              columns={columns}
-              isLoading={isLoading}
-              onRowClick={(prontuario) => handleView(prontuario)}
-            />
-          </Box>
-
+      <OperationWorkspace
+        open={open}
+        panel={
           <DrawerForm
-            isOpen={isDrawerOpen}
-            onClose={() => {
-              setIsDrawerOpen(false)
-              setEditingProntuario(null)
-              reset()
-            }}
-            title={editingProntuario ? 'Editar Prontuário' : 'Novo Prontuário'}
-            primaryLabel={'Salvar'}
-            secondaryLabel={'Cancelar'}
-            onSecondaryAction={() => {
-              setIsDrawerOpen(false)
-              setEditingProntuario(null)
-              reset()
-            }}
-            onPrimaryAction={handleSubmit(onSubmit)}
-            isLoading={createProntuario.isPending || updateProntuario.isPending}
+            isOpen={open}
+            onClose={close}
+            title={editing ? 'Editar Prontuário' : 'Novo Prontuário'}
+            onPrimaryAction={handleSubmit(submit)}
+            isLoading={isSubmitting || createProntuario.isPending || updateProntuario.isPending}
+            isDirty={isDirty}
+            error={saveError}
           >
-            {editingProntuario && <InfoSection prontuario={editingProntuario} />}
-
-            <Stack gap={4}>
+            <Stack gap={3}>
               <Input
                 label="Número do Prontuário"
                 type="number"
+                min={1}
+                step={1}
+                onFocus={(e) => e.target.select()}
                 {...register('number', { valueAsNumber: true })}
                 error={errors.number?.message}
-                placeholder="Número do prontuário"
               />
-
-              <SelectRoot
-                collection={createListCollection<{ label: string; value: string }>({
-                  items: (unities || []).map((u) => ({ label: u.name, value: String(u.id) }))
-                })}
-                value={[String(editingProntuario?.unityId ?? defaultFormValues.unityId)]}
-                onValueChange={(details: { value: string[] }) => {
-                  const id = Number(details.value[0])
-                  reset({
-                    number: editingProntuario?.number ?? defaultFormValues.number,
-                    unityId: id,
-                    ministry: editingProntuario?.ministry ?? defaultFormValues.ministry,
-                    status: editingProntuario?.status ?? defaultFormValues.status
-                  })
-                }}
-              >
-                <SelectLabel>Unidade</SelectLabel>
-                <SelectTrigger>
-                  <SelectValueText placeholder="Selecione a unidade" />
-                </SelectTrigger>
-                <Portal>
-                  <SelectPositioner>
-                    <SelectContent>
-                      {(unities || []).map((u) => (
-                        <SelectItem key={u.id} item={String(u.id)}>
-                          <SelectItemText>{u.name}</SelectItemText>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </SelectPositioner>
-                </Portal>
-              </SelectRoot>
-
-              <Stack gap={3}>
-                <Text fontWeight="medium">Status</Text>
-                <select
-                  {...register('status')}
-                  style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}
-                >
-                  <option value="active">Ativo</option>
-                  <option value="inactive">Inativo</option>
-                </select>
-                {errors.status && (
-                  <Text color="red.500" fontSize="sm">
-                    {errors.status.message}
-                  </Text>
+              <Controller
+                name="unityId"
+                control={control}
+                render={({ field }) => (
+                  <Field.Root invalid={!!errors.unityId} gap={1}>
+                    <SelectRoot
+                      collection={units}
+                      value={[String(field.value)]}
+                      onValueChange={(details) => field.onChange(Number(details.value[0]))}
+                    >
+                      <SelectLabel>Unidade</SelectLabel>
+                      <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
+                        <SelectValueText placeholder="Selecione a unidade" />
+                      </SelectTrigger>
+                      <Portal>
+                        <SelectPositioner>
+                          <SelectContent>
+                            {units.items.map((unit) => (
+                              <SelectItem key={unit.value} item={unit}>
+                                <SelectItemText>{unit.label}</SelectItemText>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </SelectPositioner>
+                      </Portal>
+                    </SelectRoot>
+                    {errors.unityId && (
+                      <Field.ErrorText role="alert">{errors.unityId.message}</Field.ErrorText>
+                    )}
+                  </Field.Root>
                 )}
-              </Stack>
-
-              <Stack gap={3}>
-                <Text fontWeight="medium">Opções</Text>
-
-                <label
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-                >
-                  <input type="checkbox" {...register('ministry')} />
-                  <Text>Ministério</Text>
-                </label>
-              </Stack>
+              />
+              <Field.Root gap={1} invalid={!!errors.status}>
+                <Field.Label fontSize="sm" color="fg.muted">
+                  Status
+                </Field.Label>
+                <NativeSelect.Root size="sm">
+                  <NativeSelect.Field {...register('status')}>
+                    <option value="active">Ativo</option>
+                    <option value="inactive">Inativo</option>
+                  </NativeSelect.Field>
+                  <NativeSelect.Indicator />
+                </NativeSelect.Root>
+                {errors.status && (
+                  <Field.ErrorText role="alert">{errors.status.message}</Field.ErrorText>
+                )}
+              </Field.Root>
+              <Controller
+                name="ministry"
+                control={control}
+                render={({ field }) => (
+                  <Checkbox.Root
+                    checked={field.value}
+                    onCheckedChange={(details) => field.onChange(!!details.checked)}
+                  >
+                    <Checkbox.HiddenInput ref={field.ref} onBlur={field.onBlur} />
+                    <Checkbox.Control />
+                    <Checkbox.Label>Ministério</Checkbox.Label>
+                  </Checkbox.Root>
+                )}
+              />
+              {editing && (
+                <Box as="details" fontSize="sm" pt={2} borderTopWidth="1px" borderColor="border">
+                  <summary>Informações do cadastro</summary>
+                  <SimpleGrid columns={2} gap={2} mt={2}>
+                    <Text color="fg.muted">Criado em {date(editing.createdAt)}</Text>
+                    {editing.updatedAt && (
+                      <Text color="fg.muted">Atualizado em {date(editing.updatedAt)}</Text>
+                    )}
+                  </SimpleGrid>
+                </Box>
+              )}
             </Stack>
           </DrawerForm>
-        </Flex>
-      </Flex>
-
+        }
+      >
+        <Box id="prontuarios-table" h="full">
+          <BaseTable
+            data={filtered}
+            columns={columns}
+            isLoading={isLoading}
+            error={loadError}
+            onRetry={() => {
+              void refetch()
+            }}
+            onRowClick={view}
+            emptyMessage={
+              query ? 'Nenhum prontuário corresponde à busca' : 'Nenhum prontuário cadastrado'
+            }
+            emptyDescription={
+              query
+                ? 'Limpe a busca para ver todos os prontuários.'
+                : 'Adicione um prontuário para começar.'
+            }
+            emptyAction={
+              <Button variant="outline" onClick={query ? () => setSearch('') : () => edit(null)}>
+                {query ? 'Limpar busca' : 'Adicionar prontuário'}
+              </Button>
+            }
+          />
+        </Box>
+      </OperationWorkspace>
       <ProntuarioDetail
-        prontuarioId={selectedProntuarioId}
-        open={isDetailOpen}
+        prontuarioId={selectedId}
+        open={detailOpen}
         onClose={() => {
-          setIsDetailOpen(false)
-          setSelectedProntuarioId(null)
+          setDetailOpen(false)
+          setSelectedId(null)
         }}
-        onEdit={handleEditFromDetail}
+        onEdit={(item) => {
+          setDetailOpen(false)
+          edit(item)
+        }}
       />
     </PageContainer>
   )

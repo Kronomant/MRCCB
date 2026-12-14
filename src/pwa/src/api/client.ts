@@ -72,6 +72,7 @@ export interface Atendimento {
   repeat: number
   ministerio: number
   roupas: number
+  clothesValue: number
   prontuarioNumber: number
   createdAt: string
   updatedAt: string

@@ -7,6 +7,7 @@ export const makeRecord = (overrides: Partial<RecordType> = {}): RecordType => (
   ministerio: false,
   roupas: false,
   valor: 0,
+  valorRoupas: 0,
   cestas: 0,
   labels: [],
   representacao: false,

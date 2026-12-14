@@ -11,6 +11,7 @@ export interface RecordType {
   ministerio: boolean
   roupas: boolean
   valor: number
+  valorRoupas: number
   cestas: number
   labels: string[]
   representacao: boolean
@@ -33,7 +34,10 @@ export const useRecords = (reunionId: number) => {
       atendimentoId: number
       currentStatus: boolean
     }) => {
-      return await invoke('atendimento_toggle_delivery', { id: atendimentoId, devolvido: !currentStatus })
+      return await invoke('atendimento_toggle_delivery', {
+        id: atendimentoId,
+        devolvido: !currentStatus
+      })
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['atendimentos', reunionId] })
@@ -58,6 +62,7 @@ export const useRecords = (reunionId: number) => {
       ministerio: Boolean(atendimento.ministerio),
       roupas: Boolean(atendimento.roupas),
       valor: atendimento.value,
+      valorRoupas: atendimento.clothesValue ?? 0,
       cestas: atendimento.foodBasketQuantity,
       labels,
       representacao: atendimento.representacao,
@@ -86,6 +91,14 @@ export const useRecords = (reunionId: number) => {
   return {
     records,
     summary,
+    loadError:
+      reunions.isError || atendimentos.isError
+        ? 'Não foi possível carregar os dados da reunião. Tente novamente.'
+        : null,
+    retry: () => {
+      void reunions.refetch()
+      void atendimentos.refetch()
+    },
     isLoading: (atendimentos.isLoading || reunions.isLoading) as boolean,
     createAtendimento,
     updateAtendimento,

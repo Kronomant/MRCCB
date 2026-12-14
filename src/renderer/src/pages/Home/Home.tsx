@@ -32,7 +32,7 @@ export const Home = (): JSX.Element => {
       <Box position="absolute" inset={0} pointerEvents="none" opacity={0.25}>
         <Image src={wavyLines} alt="" w="120%" maxW="none" transform="translateX(-10%)" />
       </Box>
-      <Stack w="100%" maxW="960px" gap={{ base:8, md: 12 }} align="center">
+      <Stack w="100%" maxW="960px" gap={{ base: 8, md: 12 }} align="center">
         <Box as="header" textAlign="center">
           <Image
             src={logoSrc}
@@ -82,7 +82,7 @@ export const Home = (): JSX.Element => {
                 </Heading>
               </Flex>
               <Text color="fg.muted" mb={6}>
-                Planeje, acompanhe e registre decisões com clareza.
+                Organize reuniões, registre atendimentos e confira valores e cestas.
               </Text>
               <Button
                 onClick={() => navigateWithAnim('/reunioes')}
@@ -124,11 +124,14 @@ export const Home = (): JSX.Element => {
                 </Heading>
               </Flex>
               <Text color="fg.muted" mb={6}>
-                Documente atendimentos com segurança e conformidade.
+                Consulte o histórico de atendimentos e acompanhe a devolução dos prontuários.
               </Text>
               <Button
                 onClick={() => navigateWithAnim('/prontuarios')}
                 colorPalette="teal"
+                bg="teal.700"
+                color="white"
+                _hover={{ bg: 'teal.800' }}
                 variant="solid"
                 borderRadius="md"
                 aria-label="Acessar Prontuários"

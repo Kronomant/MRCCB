@@ -1,4 +1,15 @@
-import { Button, Flex, Tag, Box, NativeSelect, Text, SimpleGrid } from '@chakra-ui/react'
+import {
+  Button,
+  Flex,
+  Tag,
+  Box,
+  NativeSelect,
+  Text,
+  SimpleGrid,
+  Field,
+  Grid,
+  Stack
+} from '@chakra-ui/react'
 import { FiEdit, FiTrash2, FiAlertCircle } from 'react-icons/fi'
 import {
   DrawerForm,
@@ -9,36 +20,34 @@ import {
   PageContainer,
   SyncButton
 } from '@shared/components'
+import { OperationWorkspace } from '../../shared/components/OperationWorkspace'
 import { statusMap } from './ReunionManager.helper'
 import { ReunionManagerViewProps, useReunionManager } from './useReunionManager'
 import { ReunionStatus } from '../../types/reunion-status'
 import { Controller } from 'react-hook-form'
-import SearchInput from './SearchInput'
 import { useTutorialContext } from '../../contexts/TutorialContext'
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 
-
-const buildColumns = (): Column<Reunion>[] => [
+const columns: Column<Reunion>[] = [
   { header: 'Reunião', accessor: 'name' },
   {
     header: 'Status',
     accessor: 'status',
     customRender: (row) => {
       const status = statusMap[row.status] || { label: row.status, colorScheme: 'gray' }
-      const hasPending = row.deliveredQuantity !== row.treatmentQuantity
-      const colorScheme =
-        row.status === ReunionStatus.FINISHED
-          ? hasPending
-            ? 'orange'
-            : 'green'
-          : status.colorScheme
+      const pending = row.treatmentQuantity - (row.deliveredQuantity ?? 0)
       return (
-        <Flex gap={2} alignItems="center">
-          <Tag.Root colorPalette={colorScheme}>{status.label}</Tag.Root>
-          {hasPending && (
-            <Text color="orange.400" title="Prontuários com entrega pendente">
+        <Flex gap={1} align="center">
+          <Tag.Root colorPalette={status.colorScheme}>{status.label}</Tag.Root>
+          {pending > 0 && (
+            <Box
+              color="orange.fg"
+              title={`${pending} prontuários com devolução pendente`}
+              aria-label={`${pending} prontuários com devolução pendente`}
+            >
               <FiAlertCircle />
-            </Text>
+            </Box>
           )}
         </Flex>
       )
@@ -46,46 +55,28 @@ const buildColumns = (): Column<Reunion>[] => [
   },
   { header: 'Qtd. Atendimentos', accessor: 'treatmentQuantity' },
   { header: 'Qtd. Cestas', accessor: 'foodBasketQuantity' },
-  {
-    header: 'Valor Atendimentos',
-    accessor: 'totalAtendimentoValue',
-    customRender: (row) =>
-      new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-        row.totalAtendimentoValue ?? 0
-      )
-  },
-  {
-    header: 'Valor Cestas',
-    accessor: 'totalBasketValue',
-    customRender: (row) =>
-      new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-        row.totalBasketValue ?? 0
-      )
-  },
+  { header: 'Valor Atendimentos', customRender: (row) => money(row.totalAtendimentoValue ?? 0) },
+  { header: 'Valor Cestas', customRender: (row) => money(row.totalBasketValue ?? 0) },
   {
     header: 'Devoluções',
     accessor: 'deliveredQuantity',
-    customRender: (row) => {
-      const total = row.deliveredQuantity ?? 0
-      return total > 0 ? (
-        <Text fontWeight="medium">{total}</Text>
-      ) : (
-        <Text color="fg.subtle">—</Text>
-      )
-    }
+    customRender: (row) => row.deliveredQuantity ?? 0
   },
   {
-    header: 'Data Reunião',
-    accessor: 'date',
+    header: 'Data',
     customRender: (row) =>
-      new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' }).format(new Date(row.date))
+      new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' }).format(
+        new Date(row.date)
+      )
   }
 ]
+const money = (value: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
 
 const ReunionManagerView = (props: ReunionManagerViewProps) => {
+  const location = useLocation()
   const {
     drawerOpen,
-    isEditMode,
     selectedReunion,
     register,
     control,
@@ -102,98 +93,83 @@ const ReunionManagerView = (props: ReunionManagerViewProps) => {
     onPrimaryAction,
     canEdit,
     canShowEditButton,
-    editError,
     handleDelete
   } = props
-
-  const columns = buildColumns()
-
-  const headerActions = (
-    <Flex gap={1}>
-      {canShowEditButton && (
-        <Button size="sm" variant="ghost" onClick={handleEditToggle} colorPalette="blue" title="Editar">
-          <FiEdit />
-        </Button>
-      )}
-      {selectedReunion.id !== 0 && (
-        <Button size="sm" variant="ghost" onClick={handleDelete} colorPalette="red" title="Excluir">
-          <FiTrash2 />
-        </Button>
-      )}
-    </Flex>
-  )
-
   return (
-    <PageContainer>
+    <PageContainer isFixed display="flex" flexDirection="column" gap={3}>
       <Box id="reunioes-header">
         <PageHeader title="Reuniões">
-          <Flex gap={2} alignItems="center">
+          <Flex gap={2} align="center">
             <SyncButton />
-            <Button id="reunioes-add-btn" colorPalette="gray" onClick={handleAddNew}>
+            <Button id="reunioes-add-btn" colorPalette="blue" onClick={handleAddNew}>
               Adicionar reunião
             </Button>
           </Flex>
         </PageHeader>
       </Box>
-
-      <Flex id="reunioes-filters" w="100%" gap={4} alignItems="center" padding="12px 0">
+      {location.state?.notice && (
+        <Text role="status" fontSize="sm" color="green.fg">
+          {location.state.notice}
+        </Text>
+      )}
+      <Grid
+        id="reunioes-filters"
+        templateColumns="repeat(auto-fit, minmax(145px, 1fr))"
+        gap={2}
+        alignItems="end"
+        flexShrink={0}
+      >
         <Box id="reunioes-search">
-          <SearchInput
-            onSearch={props.handleSearch}
-            placeholder="Pesquisar por nome da reunião..."
-            debounceTime={300}
+          <Input
+            label="Pesquisar reuniões"
+            placeholder="Nome da reunião"
+            value={props.searchQuery}
+            onChange={(e) => props.handleSearch(e.target.value)}
           />
         </Box>
         <Input
           type="date"
-          width="180px"
           value={props.startDateInput}
           onChange={(e) => props.setStartDateInput(e.target.value)}
-          label="Data Início"
-          borderRadius="3xl"
+          label="Data inicial"
         />
         <Input
           type="date"
-          width="180px"
           value={props.endDateInput}
           onChange={(e) => props.setEndDateInput(e.target.value)}
-          label="Data Fim"
-          borderRadius="3xl"
+          label="Data final"
         />
-        <NativeSelect.Root width="280px" size="md">
-          <NativeSelect.Field
-            borderRadius="3xl"
-            value={props.statusInput}
-            onChange={(e) => props.setStatusInput(e.currentTarget.value)}
-          >
-            <option value="">Status: Todos</option>
-            <option value={ReunionStatus.NEW}>Prevista</option>
-            <option value={ReunionStatus.IN_PROGRESS}>Em andamento</option>
-            <option value={ReunionStatus.FINISHED}>Encerrada</option>
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
-        <Button onClick={props.handleFilter} variant="outline">
-          Filtrar
-        </Button>
-      </Flex>
-
-      <Flex w="100%" h="70vh">
-        <Flex w="100%" h="100%" position="relative" overflowX="hidden">
-          <Box
-            id="reunioes-table"
-            w={drawerOpen ? 'calc(100% - 400px)' : '100%'}
-            h="100%"
-            transition="width 0.4s cubic-bezier(.4,0,.2,1)"
-          >
-            <BaseTable
-              drawerOpen={drawerOpen}
-              data={reunions || []}
-              columns={columns}
-              isLoading={false}
-              onRowClick={handleRowClick}
-            />
-          </Box>{' '}
+        <Field.Root gap={1}>
+          <Field.Label fontSize="sm" color="fg.muted">
+            Status
+          </Field.Label>
+          <NativeSelect.Root size="sm">
+            <NativeSelect.Field
+              value={props.statusInput}
+              onChange={(e) => props.setStatusInput(e.currentTarget.value)}
+            >
+              <option value="">Todos</option>
+              <option value={ReunionStatus.NEW}>Prevista</option>
+              <option value={ReunionStatus.IN_PROGRESS}>Em andamento</option>
+              <option value={ReunionStatus.FINISHED}>Encerrada</option>
+            </NativeSelect.Field>
+            <NativeSelect.Indicator />
+          </NativeSelect.Root>
+        </Field.Root>
+        <Flex gap={1}>
+          <Button variant="outline" onClick={props.handleFilter}>
+            Filtrar
+          </Button>
+          {props.hasFilters && (
+            <Button variant="ghost" onClick={props.clearFilters}>
+              Limpar
+            </Button>
+          )}
+        </Flex>
+      </Grid>
+      <OperationWorkspace
+        open={drawerOpen}
+        panel={
           <DrawerForm
             isOpen={drawerOpen}
             onClose={handleCloseDrawer}
@@ -202,126 +178,136 @@ const ReunionManagerView = (props: ReunionManagerViewProps) => {
             secondaryLabel={secondaryLabel}
             onPrimaryAction={onPrimaryAction}
             isLoading={isSubmitting}
-            headerActions={headerActions}
+            isDirty={props.isDirty}
+            error={props.editError}
+            headerActions={
+              <Flex gap={1}>
+                {canShowEditButton && selectedReunion.status !== ReunionStatus.FINISHED && (
+                  <Button variant="ghost" onClick={handleEditToggle} aria-label="Editar reunião">
+                    <FiEdit />
+                  </Button>
+                )}
+                {selectedReunion.id !== 0 && (
+                  <Button
+                    variant="ghost"
+                    onClick={handleDelete}
+                    colorPalette="red"
+                    aria-label="Excluir reunião"
+                    disabled={isSubmitting}
+                  >
+                    <FiTrash2 />
+                  </Button>
+                )}
+              </Flex>
+            }
           >
-            {editError ? (
-              <Tag.Root colorPalette="red" mb={3}>
-                {editError}
-              </Tag.Root>
-            ) : null}
-
-            <Input
-              label="Nome da reunião"
-              mb={6}
-              disabled={!canEdit}
-              {...register('name')}
-              error={errors.name?.message}
-            />
-            <Input
-              label="Data"
-              type="date"
-              mb={6}
-              disabled={!canEdit}
-              {...register('date')}
-              error={errors.date?.message}
-            />
-            <Controller
-              name="value"
-              control={control}
-              render={({ field }) => (
-                <CurrencyInput
-                  label="Valor da reunião"
-                  mb={6}
-                  disabled={!canEdit}
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={errors.value?.message}
+            <Stack gap={3}>
+              <Input
+                label="Nome da reunião"
+                disabled={!canEdit}
+                {...register('name')}
+                error={errors.name?.message}
+              />
+              <Input
+                label="Data"
+                type="date"
+                disabled={!canEdit}
+                {...register('date')}
+                error={errors.date?.message}
+              />
+              <SimpleGrid columns={2} gap={3}>
+                <Controller
+                  name="value"
+                  control={control}
+                  render={({ field }) => (
+                    <CurrencyInput
+                      label="Valor da reunião"
+                      disabled={!canEdit}
+                      value={field.value}
+                      onChange={field.onChange}
+                      error={errors.value?.message}
+                    />
+                  )}
                 />
-              )}
-            />
-            <Controller
-              name="basketValue"
-              control={control}
-              render={({ field }) => (
-                <CurrencyInput
-                  label="Valor da Cesta"
-                  mb={6}
-                  disabled={!canEdit}
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={errors.basketValue?.message}
+                <Controller
+                  name="basketValue"
+                  control={control}
+                  render={({ field }) => (
+                    <CurrencyInput
+                      label="Valor da cesta"
+                      disabled={!canEdit}
+                      value={field.value}
+                      onChange={field.onChange}
+                      error={errors.basketValue?.message}
+                    />
+                  )}
                 />
-              )}
-            />
-
-            {selectedReunion.status !== ReunionStatus.NEW && (() => {
-              const pending = selectedReunion.treatmentQuantity - (selectedReunion.deliveredQuantity ?? 0)
-              return (
+              </SimpleGrid>
+              {selectedReunion.id !== 0 && (
                 <>
-                  <Box my={4} p={4} borderRadius="lg" bg="bg.subtle" border="1px solid" borderColor="border">
-                    <Text
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="fg.muted"
-                      textTransform="uppercase"
-                      letterSpacing="wider"
-                      mb={3}
-                    >
-                      Resumo
+                  <SimpleGrid columns={3} gap={2} pt={3} borderTopWidth="1px" borderColor="border">
+                    <Box>
+                      <Text fontSize="sm" color="fg.muted">
+                        Atendimentos
+                      </Text>
+                      <Text fontWeight="semibold">{selectedReunion.treatmentQuantity}</Text>
+                    </Box>
+                    <Box>
+                      <Text fontSize="sm" color="fg.muted">
+                        Cestas
+                      </Text>
+                      <Text fontWeight="semibold">{selectedReunion.foodBasketQuantity}</Text>
+                    </Box>
+                    <Box>
+                      <Text fontSize="sm" color="fg.muted">
+                        Devoluções
+                      </Text>
+                      <Text fontWeight="semibold">{selectedReunion.deliveredQuantity ?? 0}</Text>
+                    </Box>
+                  </SimpleGrid>
+                  {selectedReunion.treatmentQuantity > (selectedReunion.deliveredQuantity ?? 0) && (
+                    <Text color="orange.fg" fontSize="sm">
+                      {selectedReunion.treatmentQuantity - (selectedReunion.deliveredQuantity ?? 0)}{' '}
+                      prontuários com devolução pendente
                     </Text>
-                    <SimpleGrid columns={3} gap={3}>
-                      <Box textAlign="center">
-                        <Text fontSize="2xl" fontWeight="bold" color="blue.500">
-                          {selectedReunion.treatmentQuantity}
-                        </Text>
-                        <Text fontSize="xs" color="fg.muted">Atendimentos</Text>
-                      </Box>
-                      <Box textAlign="center">
-                        <Text fontSize="2xl" fontWeight="bold" color="green.500">
-                          {selectedReunion.foodBasketQuantity}
-                        </Text>
-                        <Text fontSize="xs" color="fg.muted">Cestas</Text>
-                      </Box>
-                      <Box textAlign="center">
-                        <Text
-                          fontSize="2xl"
-                          fontWeight="bold"
-                          color={(selectedReunion.deliveredQuantity ?? 0) > 0 ? 'orange.500' : 'fg.muted'}
-                        >
-                          {selectedReunion.deliveredQuantity ?? 0}
-                        </Text>
-                        <Text fontSize="xs" color="fg.muted">Devoluções</Text>
-                      </Box>
-                    </SimpleGrid>
-                  </Box>
-                  {pending > 0 && (
-                    <Flex
-                      align="center"
-                      gap={2}
-                      px={4}
-                      py={3}
-                      borderRadius="lg"
-                      bg="orange.subtle"
-                      border="1px solid"
-                      borderColor="orange.emphasized"
-                      mb={4}
-                    >
-                      <Text color="orange.400" flexShrink={0}>
-                        <FiAlertCircle />
-                      </Text>
-                      <Text fontSize="sm" color="orange.fg" fontWeight="medium">
-                        {pending === 1
-                          ? '1 prontuário com devolução pendente'
-                          : `${pending} prontuários com devolução pendente`}
-                      </Text>
-                    </Flex>
                   )}
                 </>
-              )
-            })()}
+              )}
+            </Stack>
           </DrawerForm>
-        </Flex>
-      </Flex>
+        }
+      >
+        <Box id="reunioes-table" h="full">
+          <BaseTable
+            data={reunions}
+            columns={columns}
+            isLoading={props.isLoading}
+            error={props.loadError}
+            onRetry={() => {
+              void props.retry()
+            }}
+            onRowClick={handleRowClick}
+            emptyMessage={
+              props.hasFilters
+                ? 'Nenhuma reunião corresponde aos filtros'
+                : 'Nenhuma reunião cadastrada'
+            }
+            emptyDescription={
+              props.hasFilters
+                ? 'Limpe os filtros para voltar à lista completa.'
+                : 'Adicione uma reunião para começar a registrar os atendimentos.'
+            }
+            emptyAction={
+              <Button
+                variant="outline"
+                onClick={props.hasFilters ? props.clearFilters : handleAddNew}
+              >
+                {props.hasFilters ? 'Limpar filtros' : 'Adicionar reunião'}
+              </Button>
+            }
+          />
+        </Box>
+      </OperationWorkspace>
     </PageContainer>
   )
 }
@@ -329,13 +315,8 @@ const ReunionManagerView = (props: ReunionManagerViewProps) => {
 export const ReunionManager = () => {
   const logic = useReunionManager()
   const { startTutorial, hasSeenTutorial } = useTutorialContext()
-
   useEffect(() => {
-    if (!hasSeenTutorial('reunionManager')) {
-      startTutorial('reunionManager')
-    }
+    if (!hasSeenTutorial('reunionManager')) startTutorial('reunionManager')
   }, [])
-
   return <ReunionManagerView {...logic} />
 }
-

@@ -22,6 +22,24 @@ const defaultProps = {
 };
 
 describe('ReunionRecordForm', () => {
+  it('mostra roupas apenas na reunião finalizada e preserva o valor ao reabrir', () => {
+    const record = makeRecord({ valorRoupas: 45.75, roupas: false, labels: [] });
+    const { rerender } = render(<ReunionRecordForm {...defaultProps} record={record} isClosed />);
+    expect(screen.getByLabelText('Valor de roupas')).toBeDefined();
+    expect((screen.getAllByTestId('currency-input')[1] as HTMLInputElement).value).toBe('45.75');
+    rerender(<ReunionRecordForm {...defaultProps} record={record} isClosed={false} />);
+    expect(screen.queryByLabelText('Valor de roupas')).toBeNull();
+    rerender(<ReunionRecordForm {...defaultProps} record={record} isClosed />);
+    expect((screen.getAllByTestId('currency-input')[1] as HTMLInputElement).value).toBe('45.75');
+  });
+
+  it('atualiza roupas com centavos sem alterar o valor financeiro', () => {
+    const onRecordChange = vi.fn();
+    render(<ReunionRecordForm {...defaultProps} isClosed onRecordChange={onRecordChange} />);
+    fireEvent.change(screen.getAllByTestId('currency-input')[1], { target: { value: '32.19' } });
+    expect(onRecordChange).toHaveBeenCalledWith({ valorRoupas: 32.19 });
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });

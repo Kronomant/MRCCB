@@ -362,6 +362,7 @@ export const ClosingDocument: React.FC<ClosingDocumentProps> = ({
         <View style={styles.infoBlock}>
           <Text style={styles.infoItem}>Atendimentos realizados: {atendimentoCount} ({formatBRL(totalAttendances)})</Text>
           <Text style={styles.infoItem}>Cestas distribuídas: {cestasCount} ({formatBRL(cestasCount * basketValue)})</Text>
+          <Text style={styles.infoItem}>Valor total de roupas: {formatBRL(records.reduce((sum, record) => sum + (record.valorRoupas ?? 0), 0))}</Text>
         </View>
 
         <Text

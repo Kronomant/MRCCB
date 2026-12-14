@@ -200,7 +200,7 @@ const reunionManagerSteps: DriveStep[] = [
     popover: {
       title: 'Lista de Reuniões',
       description:
-        'Clique em uma reunião para ver detalhes. Clique duas vezes para acessar os atendimentos.',
+        'Abra uma reunião pelo nome para ver seus detalhes. Use Iniciar e acessar ou Acessar Reunião para registrar os atendimentos.',
       side: 'top',
       align: 'center'
     }
@@ -222,7 +222,8 @@ const reunionSteps: DriveStep[] = [
     element: '#reunion-search',
     popover: {
       title: 'Buscar Prontuário',
-      description: 'Digite o número ou selecione um prontuário para registrar um atendimento.',
+      description:
+        'Pesquise os atendimentos já registrados pelo número do prontuário. Em reuniões encerradas, filtre também as devoluções.',
       side: 'bottom',
       align: 'center'
     }
@@ -231,7 +232,8 @@ const reunionSteps: DriveStep[] = [
     element: '#reunion-add-btn',
     popover: {
       title: 'Novo Atendimento',
-      description: 'Após selecionar um prontuário, clique aqui para adicionar o atendimento.',
+      description:
+        'Clique em Adicionar atendimento. No formulário, selecione ou digite o número do prontuário e preencha os dados.',
       side: 'bottom',
       align: 'center'
     }
@@ -240,7 +242,8 @@ const reunionSteps: DriveStep[] = [
     element: '#reunion-table',
     popover: {
       title: 'Atendimentos Registrados',
-      description: 'Lista de todos os atendimentos desta reunião. Use as ações para editar ou excluir.',
+      description:
+        'Lista de todos os atendimentos desta reunião. Use as ações para editar ou excluir.',
       side: 'top',
       align: 'center'
     }
@@ -280,7 +283,8 @@ const prontuarioManagerSteps: DriveStep[] = [
     element: '#prontuarios-search',
     popover: {
       title: 'Buscar Prontuário',
-      description: 'Pesquise por número ou nome do prontuário.',
+      description:
+        'Pesquise pelo número do prontuário ou digite pendente ou em dia para localizar suas devoluções.',
       side: 'bottom',
       align: 'center'
     }
@@ -365,7 +369,8 @@ const cashRegisterSteps: DriveStep[] = [
     element: '#cash-stepper',
     popover: {
       title: 'Controle de Caixa',
-      description: 'O caixa é dividido em 4 etapas: Abertura, Lançamentos, Fechamento e Resumo. Navegue entre elas conforme avança no processo.',
+      description:
+        'O caixa é dividido em 4 etapas: Abertura, Lançamentos, Fechamento e Resumo. Navegue entre elas conforme avança no processo.',
       side: 'bottom',
       align: 'center'
     }
@@ -374,7 +379,8 @@ const cashRegisterSteps: DriveStep[] = [
     element: '#cash-step-opening',
     popover: {
       title: 'Abertura de Caixa',
-      description: 'Registre o valor em caixa antes da reunião e o valor disponibilizado para uso. Você também pode contar as cédulas e moedas para maior precisão.',
+      description:
+        'Registre o valor em caixa antes da reunião e o valor disponibilizado para uso. Você também pode contar as cédulas e moedas para maior precisão.',
       side: 'bottom',
       align: 'center'
     }
@@ -383,7 +389,8 @@ const cashRegisterSteps: DriveStep[] = [
     element: '#cash-step-transactions',
     popover: {
       title: 'Lançamentos',
-      description: 'Registre passagens de voluntários e notas de gasto durante a reunião. O saldo estimado é atualizado em tempo real.',
+      description:
+        'Registre passagens de voluntários e notas de gasto durante a reunião. O saldo estimado é atualizado em tempo real.',
       side: 'bottom',
       align: 'center'
     }
@@ -392,7 +399,8 @@ const cashRegisterSteps: DriveStep[] = [
     element: '#cash-step-closing',
     popover: {
       title: 'Fechamento',
-      description: 'Conte o dinheiro físico no caixa ao final e confirme o fechamento. O sistema calculará automaticamente a diferença em relação ao esperado.',
+      description:
+        'Conte o dinheiro físico no caixa ao final e confirme o fechamento. O sistema calculará automaticamente a diferença em relação ao esperado.',
       side: 'bottom',
       align: 'center'
     }
@@ -401,7 +409,8 @@ const cashRegisterSteps: DriveStep[] = [
     element: '#cash-step-summary',
     popover: {
       title: 'Resumo Final',
-      description: 'Veja o relatório completo do caixa e exporte o fechamento em PDF para registro.',
+      description:
+        'Veja o relatório completo do caixa e exporte o fechamento em PDF para registro.',
       side: 'bottom',
       align: 'center'
     }
@@ -429,7 +438,7 @@ const tutorialStepsMap: Record<TutorialPage, DriveStep[]> = {
   cashRegister: cashRegisterSteps
 }
 
-  // Chave para localStorage
+// Chave para localStorage
 const TUTORIAL_SEEN_KEY = 'tutorial_seen'
 
 // Importar o tipo Driver se disponível, ou usar any se não for exportado
@@ -543,4 +552,3 @@ export const useTutorial = () => {
     resetTutorial
   }
 }
-

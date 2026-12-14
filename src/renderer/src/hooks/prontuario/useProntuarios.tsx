@@ -13,10 +13,7 @@ import {
 } from '../../services/prontuarioService'
 import { CreateProntuario, UpdateProntuario } from '../../schemas/prontuarioSchema'
 
-export const useProntuarios = (options?: {
-  fetchAll?: boolean
-  fetchActive?: boolean
-}) => {
+export const useProntuarios = (options?: { fetchAll?: boolean; fetchActive?: boolean }) => {
   const queryClient = useQueryClient()
 
   const prontuarios = useQuery<Prontuario[]>({
@@ -49,7 +46,7 @@ export const useProntuarios = (options?: {
       queryKey: ['prontuarios', 'reunion', ids.join(',')],
       queryFn: () => getProntuariosByIds(ids),
       enabled: ids.length > 0,
-       staleTime: 1000 * 60 * 10 // 10 minutes
+      staleTime: 1000 * 60 * 10 // 10 minutes
     })
   }
 
@@ -77,7 +74,9 @@ export const useProntuarios = (options?: {
       queryClient.setQueryData<Prontuario[]>(['prontuarios', 'active'], (prev) => {
         const list = Array.isArray(prev) ? prev : []
         const exists = list.some((p) => p.id === created.id)
-        const next = exists ? list.map((p) => (p.id === created.id ? created : p)) : [...list, created]
+        const next = exists
+          ? list.map((p) => (p.id === created.id ? created : p))
+          : [...list, created]
         return next.sort((a, b) => a.number - b.number)
       })
       queryClient.invalidateQueries({ queryKey: ['prontuarios'] })
@@ -108,6 +107,11 @@ export const useProntuarios = (options?: {
   })
 
   return {
+    isLoading: prontuarios.isLoading,
+    loadError: prontuarios.isError
+      ? 'Não foi possível carregar os prontuários. Tente novamente.'
+      : null,
+    refetch: prontuarios.refetch,
     prontuarios: prontuarios.data || [],
     activeProntuarios: activeProntuarios.data || [],
     getProntuario,

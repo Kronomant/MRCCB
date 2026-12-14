@@ -50,6 +50,7 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
       atendimentoCost: number
       cestasCount: number
       cestasCost: number
+      roupasCost: number
       totalCost: number
       items: RecordType[]
     }>()
@@ -73,6 +74,7 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
         atendimentoCost: 0,
         cestasCount: 0,
         cestasCost: 0,
+        roupasCost: 0,
         totalCost: 0,
         items: []
       }
@@ -83,7 +85,8 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
       existing.atendimentoCost += record.valor
       existing.cestasCount += record.cestas
       existing.cestasCost += basketCost
-      existing.totalCost += record.valor + basketCost
+      existing.roupasCost += record.valorRoupas ?? 0
+      existing.totalCost += record.valor + basketCost + (record.valorRoupas ?? 0)
       existing.items.push(record)
 
       breakdown.set(unityId, existing)
@@ -169,6 +172,11 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
                               </Text>
 
                               {/* Basket info */}
+                              {(item.valorRoupas ?? 0) > 0 && (
+                                <Text style={styles.valuesProtocol__itemBasket}>
+                                  Roupas: {formatBRL(item.valorRoupas)}
+                                </Text>
+                              )}
                               {hasCesta ? (
                                 <Text style={styles.valuesProtocol__itemBasket}>
                                   {item.cestas}x cesta = {formatBRL(item.cestas * basketValue)}
@@ -198,6 +206,10 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
                     <View style={styles.valuesProtocol__subtotalRow}>
                       <Text style={styles.valuesProtocol__subtotalLabel}>Val. Cestas:</Text>
                       <Text style={styles.valuesProtocol__subtotalValue}>{formatBRL(group.cestasCost)}</Text>
+                    </View>
+                    <View style={styles.valuesProtocol__subtotalRow}>
+                      <Text style={styles.valuesProtocol__subtotalLabel}>Val. Roupas:</Text>
+                      <Text style={styles.valuesProtocol__subtotalValue}>{formatBRL(group.roupasCost)}</Text>
                     </View>
                     <View style={styles.valuesProtocol__subtotalTotalRow}>
                       <Text style={styles.valuesProtocol__subtotalTotalLabel}>Total:</Text>
@@ -231,6 +243,12 @@ export const ValuesProtocolDocument: React.FC<ValuesProtocolDocumentProps> = ({
               </Text>
             </View>
 
+            <View style={styles.valuesProtocol__grandTotalDetailRow}>
+              <Text style={styles.valuesProtocol__grandTotalDetailLabel}>Total Roupas:</Text>
+              <Text style={styles.valuesProtocol__grandTotalDetailValue}>
+                {formatBRL(unityBreakdown.reduce((a, g) => a + g.roupasCost, 0))}
+              </Text>
+            </View>
             <View style={styles.valuesProtocol__grandTotalDetailRow}>
               <Text style={styles.valuesProtocol__grandTotalDetailLabel}>
                 Total Cestas: {unityBreakdown.reduce((a, g) => a + g.cestasCount, 0)} cestas
