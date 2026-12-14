@@ -1,5 +1,6 @@
 use rusqlite::{Connection, Result, params};
 use serde::{Deserialize, Serialize};
+use super::pagination::{register_search, Page, PageRequest};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Unity {
@@ -53,6 +54,37 @@ pub fn get_all_unities(conn: &Connection) -> Result<Vec<Unity>> {
     let mut stmt = conn.prepare("SELECT id, name, createdAt, updatedAt FROM unities ORDER BY name ASC")?;
     let rows = stmt.query_map([], map_row)?;
     rows.collect()
+}
+
+pub fn get_unities_page(conn: &Connection, request: PageRequest) -> Result<Page<Unity>> {
+    request.validate()?;
+    register_search(conn)?;
+    let total = conn.query_row(
+        "SELECT COUNT(*) FROM unities WHERE search_contains(name, ?1)",
+        params![request.search],
+        |row| row.get(0),
+    )?;
+    let page = request.resolve_page(total);
+    let mut stmt = conn.prepare(
+        "SELECT id, name, createdAt, updatedAt FROM unities
+         WHERE search_contains(name, ?1) ORDER BY name ASC, id ASC LIMIT ?2 OFFSET ?3",
+    )?;
+    let items = stmt
+        .query_map(
+            params![
+                request.search,
+                request.page_size,
+                (page - 1) * request.page_size
+            ],
+            map_row,
+        )?
+        .collect::<Result<Vec<_>>>()?;
+    Ok(Page {
+        items,
+        total,
+        page,
+        page_size: request.page_size,
+    })
 }
 
 pub fn get_unity_by_id(conn: &Connection, id: i64) -> Result<Option<Unity>> {

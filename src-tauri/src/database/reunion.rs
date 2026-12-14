@@ -1,5 +1,6 @@
 use rusqlite::{Connection, Result, params};
 use serde::{Deserialize, Serialize};
+use super::pagination::{register_search, Page, PageRequest};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Reunion {
@@ -52,16 +53,7 @@ pub fn create_reunion(conn: &Connection, data: Reunion) -> Result<Reunion> {
 }
 
 pub fn get_all_reunions(conn: &Connection, filters: Option<ReunionFilters>) -> Result<Vec<Reunion>> {
-    let mut query = String::from("
-        SELECT
-            r.id, r.name, r.value, r.basketValue, r.date, r.status,
-            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id), 0) as treatmentQuantity,
-            COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) as foodBasketQuantity,
-            COALESCE((SELECT SUM(a.value + a.cardValue) FROM atendimentos a WHERE a.reunionId = r.id), 0) as totalAtendimentoValue,
-            COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) * r.basketValue as totalBasketValue,
-            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id AND a.devolvido = 1), 0) as deliveredQuantity, r.splitPayments
-        FROM reunions r
-    ");
+    let mut query = String::from(REUNION_SELECT);
 
     let mut conditions: Vec<String> = Vec::new();
     let mut params_vec: Vec<Box<dyn rusqlite::ToSql>> = Vec::new();
@@ -89,22 +81,7 @@ pub fn get_all_reunions(conn: &Connection, filters: Option<ReunionFilters>) -> R
     let params_refs: Vec<&dyn rusqlite::ToSql> = params_vec.iter().map(|p| p.as_ref()).collect();
     let mut stmt = conn.prepare(&query)?;
 
-    let rows = stmt.query_map(params_refs.as_slice(), |row| {
-        Ok(Reunion {
-            id: row.get(0)?,
-            name: row.get(1)?,
-            value: row.get(2)?,
-            basket_value: row.get(3)?,
-            date: row.get(4)?,
-            status: row.get(5)?,
-            treatment_quantity: row.get(6)?,
-            food_basket_quantity: row.get(7)?,
-            total_atendimento_value: row.get(8)?,
-            total_basket_value: row.get(9)?,
-            delivered_quantity: row.get(10)?,
-            split_payments: row.get(11)?,
-        })
-    })?;
+    let rows = stmt.query_map(params_refs.as_slice(), map_row)?;
 
     rows.collect()
 }
@@ -157,4 +134,81 @@ pub fn delete_reunion(conn: &Connection, id: i64) -> Result<()> {
     conn.execute("DELETE FROM atendimentos WHERE reunionId = ?1", params![id])?;
     conn.execute("DELETE FROM reunions WHERE id = ?1", params![id])?;
     Ok(())
+}
+
+const REUNION_SELECT: &str = "
+        SELECT
+            r.id, r.name, r.value, r.basketValue, r.date, r.status,
+            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id), 0) as treatmentQuantity,
+            COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) as foodBasketQuantity,
+            COALESCE((SELECT SUM(a.value + a.cardValue) FROM atendimentos a WHERE a.reunionId = r.id), 0) as totalAtendimentoValue,
+            COALESCE((SELECT SUM(a.foodBasketQuantity) FROM atendimentos a WHERE a.reunionId = r.id), 0) * r.basketValue as totalBasketValue,
+            COALESCE((SELECT COUNT(*) FROM atendimentos a WHERE a.reunionId = r.id AND a.devolvido = 1), 0) as deliveredQuantity, r.splitPayments
+        FROM reunions r
+    ";
+
+fn map_row(row: &rusqlite::Row) -> Result<Reunion> {
+    Ok(Reunion {
+        id: row.get(0)?,
+        name: row.get(1)?,
+        value: row.get(2)?,
+        basket_value: row.get(3)?,
+        date: row.get(4)?,
+        status: row.get(5)?,
+        treatment_quantity: row.get(6)?,
+        food_basket_quantity: row.get(7)?,
+        total_atendimento_value: row.get(8)?,
+        total_basket_value: row.get(9)?,
+        delivered_quantity: row.get(10)?,
+        split_payments: row.get(11)?,
+    })
+}
+
+pub fn get_reunions_page(
+    conn: &Connection,
+    request: PageRequest,
+    filters: Option<ReunionFilters>,
+) -> Result<Page<Reunion>> {
+    request.validate()?;
+    register_search(conn)?;
+    let mut conditions = vec!["search_contains(r.name, ?1)".to_string()];
+    let mut values: Vec<rusqlite::types::Value> = vec![request.search.trim().to_string().into()];
+    if let Some(f) = filters {
+        for (column, operator, value) in [
+            ("date", ">=", f.start_date),
+            ("date", "<=", f.end_date),
+            ("status", "=", f.status),
+        ] {
+            if let Some(value) = value {
+                values.push(value.into());
+                conditions.push(format!("r.{} {} ?{}", column, operator, values.len()));
+            }
+        }
+    }
+    let where_sql = format!(" WHERE {}", conditions.join(" AND "));
+    let total = conn.query_row(
+        &format!("SELECT COUNT(*) FROM reunions r{}", where_sql),
+        rusqlite::params_from_iter(values.iter()),
+        |row| row.get(0),
+    )?;
+    let page = request.resolve_page(total);
+    let limit_index = values.len() + 1;
+    values.push(request.page_size.into());
+    values.push(((page - 1) * request.page_size).into());
+    let mut stmt = conn.prepare(&format!(
+        "{}{} ORDER BY r.date DESC, r.id ASC LIMIT ?{} OFFSET ?{}",
+        REUNION_SELECT,
+        where_sql,
+        limit_index,
+        limit_index + 1,
+    ))?;
+    let items = stmt
+        .query_map(rusqlite::params_from_iter(values.iter()), map_row)?
+        .collect::<Result<Vec<_>>>()?;
+    Ok(Page {
+        items,
+        total,
+        page,
+        page_size: request.page_size,
+    })
 }

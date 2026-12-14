@@ -1,3 +1,5 @@
+import { usePaginatedList } from '../../hooks/usePaginatedList'
+import { getProntuariosPage } from '../../services/prontuarioService'
 import {
   Button,
   Flex,
@@ -61,8 +63,15 @@ export const ProntuarioManager = () => {
     resolver: zodResolver(createProntuarioSchema),
     defaultValues: defaults
   })
-  const { prontuarios, createProntuario, updateProntuario, isLoading, loadError, refetch } =
-    useProntuarios()
+  const { createProntuario, updateProntuario } = useProntuarios({
+    fetchAll: false,
+    fetchActive: false
+  })
+  const list = usePaginatedList({
+    queryKey: ['prontuarios', 'page'],
+    search: search.trim(),
+    queryFn: getProntuariosPage
+  })
   const { unities } = useUnities()
   useUnsavedChanges(open && isDirty && !isSubmitting)
   const units = createListCollection({
@@ -113,12 +122,6 @@ export const ProntuarioManager = () => {
     }
   }
   const query = search.trim().toLocaleLowerCase('pt-BR')
-  const filtered = prontuarios.filter(
-    (item) =>
-      String(item.number).includes(query) ||
-      String(item.id).includes(query) ||
-      (item.hasPendingDelivery ? 'pendente' : 'em dia').includes(query)
-  )
   const columns: Column<Prontuario>[] = [
     { header: 'Número', accessor: 'number' },
     {
@@ -298,12 +301,15 @@ export const ProntuarioManager = () => {
       >
         <Box id="prontuarios-table" h="full">
           <BaseTable
-            data={filtered}
+            data={list.items}
+            pagination={list.pagination}
             columns={columns}
-            isLoading={isLoading}
-            error={loadError}
+            isLoading={list.isLoading}
+            error={
+              list.isError ? 'Não foi possível carregar os prontuários. Tente novamente.' : null
+            }
             onRetry={() => {
-              void refetch()
+              void list.refetch()
             }}
             onRowClick={view}
             emptyMessage={

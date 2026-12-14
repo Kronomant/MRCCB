@@ -221,7 +221,11 @@ const ReunionManagerView = (props: ReunionManagerViewProps) => {
                   control={control}
                   render={({ field }) => (
                     <CurrencyInput
-                      label={selectedReunion.id === 0 || selectedReunion.splitPayments ? 'Valor da reunião em espécie' : 'Valor da reunião'}
+                      label={
+                        selectedReunion.id === 0 || selectedReunion.splitPayments
+                          ? 'Valor da reunião em espécie'
+                          : 'Valor da reunião'
+                      }
                       disabled={!canEdit}
                       value={field.value}
                       onChange={field.onChange}
@@ -280,6 +284,7 @@ const ReunionManagerView = (props: ReunionManagerViewProps) => {
         <Box id="reunioes-table" h="full">
           <BaseTable
             data={reunions}
+            pagination={props.pagination}
             columns={columns}
             isLoading={props.isLoading}
             error={props.loadError}

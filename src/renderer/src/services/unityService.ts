@@ -1,3 +1,4 @@
+import type { Page, PageRequest } from '../types/pagination'
 // src/renderer/src/services/unityService.ts
 import { invoke } from '@tauri-apps/api/core'
 import { CreateUnity, UpdateUnity } from '../schemas/unitySchema'
@@ -7,7 +8,7 @@ export async function getAllUnities(): Promise<Unity[]> {
 }
 
 export async function getUnityById(id: number): Promise<Unity | undefined> {
-  return await invoke<Unity | null>('unity_get_by_id', { id }) ?? undefined
+  return (await invoke<Unity | null>('unity_get_by_id', { id })) ?? undefined
 }
 
 export async function createUnity(data: CreateUnity): Promise<Unity> {
@@ -25,4 +26,8 @@ export async function updateUnity(data: UpdateUnity): Promise<Unity> {
 export async function deleteUnity(id: number): Promise<{ success: boolean }> {
   await invoke<boolean>('unity_delete', { id })
   return { success: true }
+}
+
+export async function getUnitiesPage(request: PageRequest): Promise<Page<Unity>> {
+  return await invoke<Page<Unity>>('unity_get_page', { request })
 }

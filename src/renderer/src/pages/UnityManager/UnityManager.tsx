@@ -1,3 +1,5 @@
+import { usePaginatedList } from '../../hooks/usePaginatedList'
+import { getUnitiesPage } from '../../services/unityService'
 import { Button, Flex, InputGroup, Stack, Text, Tag, Box, Textarea, Switch } from '@chakra-ui/react'
 import { FiSearch, FiEdit, FiTrash2 } from 'react-icons/fi'
 import { DrawerForm } from '../../shared/components/DrawerForm'
@@ -42,7 +44,14 @@ export const UnityManager = () => {
     }
   }, [])
 
-  const { unities, createUnity, createUnitiesBulk, updateUnity, deleteUnity } = useUnities()
+  const { createUnity, createUnitiesBulk, updateUnity, deleteUnity } = useUnities({
+    fetchAll: false
+  })
+  const list = usePaginatedList({
+    queryKey: ['unities', 'page'],
+    search,
+    queryFn: getUnitiesPage
+  })
 
   const {
     register,
@@ -53,10 +62,6 @@ export const UnityManager = () => {
     resolver: zodResolver(unityFormSchema),
     defaultValues: { name: '' }
   })
-
-  const filtered = (unities || []).filter((u) =>
-    u.name.toLowerCase().includes(search.toLowerCase())
-  )
 
   const handleRowClick = (unity: Unity) => {
     setSelectedUnity(unity)
@@ -107,9 +112,9 @@ export const UnityManager = () => {
     try {
       const names = bulkText
         .split('\n')
-        .map(line => line.trim())
-        .filter(line => line.length > 0)
-      
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0)
+
       if (names.length === 0) {
         return
       }
@@ -172,114 +177,122 @@ export const UnityManager = () => {
           </PageHeader>
         </Box>
 
-      <Flex id="unidades-search" w="60%">
-        <InputGroup endElement={<FiSearch />}>
-          <Input
-            borderRadius="3xl"
-            label="Buscar"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </InputGroup>
-      </Flex>
-
-      <Flex w="100%" h="70vh">
-        <Flex w="100%" h="100%" position="relative">
-          <Box
-            id="unidades-table"
-            w={drawerOpen ? 'calc(100% - 400px)' : '100%'}
-            h="100%"
-            transition="width 0.4s cubic-bezier(.4,0,.2,1)"
-          >
-            <BaseTable
-              drawerOpen={drawerOpen}
-              data={filtered}
-              columns={columns}
-              isLoading={false}
-              onRowClick={handleRowClick}
+        <Flex id="unidades-search" w="60%">
+          <InputGroup endElement={<FiSearch />}>
+            <Input
+              borderRadius="3xl"
+              label="Buscar"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
-          </Box>
-
-          <DrawerForm
-            isOpen={drawerOpen}
-            onClose={() => {
-              setDrawerOpen(false)
-              setIsEditMode(false)
-              setSelectedUnity(null)
-              setIsBulkMode(false)
-              setBulkText('')
-              reset({ name: '' })
-            }}
-            title={title}
-            primaryLabel={primaryLabel}
-            secondaryLabel={secondaryLabel}
-            onPrimaryAction={onPrimaryAction}
-            onSecondaryAction={onSecondaryAction}
-            isLoading={isSubmitting || createUnitiesBulk.isPending}
-            headerActions={headerActions}
-          >
-            {selectedUnity && !isEditMode ? (
-              <Stack color="fg" gap={2} mb={6}>
-                <Text>
-                  <b>Unidade:</b> {selectedUnity.name}
-                </Text>
-                <Text>
-                  <b>Criado em:</b>{' '}
-                  <Tag.Root colorPalette="gray" size="sm">
-                    {formatDate(selectedUnity.createdAt)}
-                  </Tag.Root>
-                </Text>
-                <Text>
-                  <b>Atualizado em:</b>{' '}
-                  <Tag.Root colorPalette="gray" size="sm">
-                    {formatDate(selectedUnity.updatedAt)}
-                  </Tag.Root>
-                </Text>
-              </Stack>
-            ) : null}
-
-            {isNew && (
-              <Flex align="center" gap={3} mb={4}>
-                <Switch.Root
-                  checked={isBulkMode}
-                  onCheckedChange={(e) => setIsBulkMode(e.checked)}
-                  colorPalette="blue"
-                />
-                <Text fontSize="sm" fontWeight="medium">
-                  Cadastro em massa
-                </Text>
-              </Flex>
-            )}
-
-            {isBulkMode ? (
-              <Stack gap={2}>
-                <Text fontSize="sm" color="fg.muted">
-                  Digite uma unidade por linha:
-                </Text>
-                <Textarea
-                  value={bulkText}
-                  onChange={(e) => setBulkText(e.target.value)}
-                  placeholder="Obra da Piedade - Sede&#10;Obra da Piedade - Filial 1&#10;Obra da Piedade - Filial 2"
-                  rows={10}
-                  resize="vertical"
-                />
-                <Text fontSize="xs" color="fg.muted">
-                  {bulkText.split('\n').filter(line => line.trim().length > 0).length} unidade(s) para cadastrar
-                </Text>
-              </Stack>
-            ) : (
-              <Input
-                label="Nome da unidade"
-                placeholder="Ex.: Obra da Piedade - Sede"
-                mb={6}
-                disabled={!canEdit}
-                {...register('name')}
-                error={errors.name?.message}
-              />
-            )}
-          </DrawerForm>
+          </InputGroup>
         </Flex>
-      </Flex>
+
+        <Flex w="100%" h="70vh">
+          <Flex w="100%" h="100%" position="relative">
+            <Box
+              id="unidades-table"
+              w={drawerOpen ? 'calc(100% - 400px)' : '100%'}
+              h="100%"
+              transition="width 0.4s cubic-bezier(.4,0,.2,1)"
+            >
+              <BaseTable
+                drawerOpen={drawerOpen}
+                data={list.items}
+                pagination={list.pagination}
+                columns={columns}
+                isLoading={list.isLoading}
+                error={
+                  list.isError ? 'Não foi possível carregar as unidades. Tente novamente.' : null
+                }
+                onRetry={() => {
+                  void list.refetch()
+                }}
+                onRowClick={handleRowClick}
+              />
+            </Box>
+
+            <DrawerForm
+              isOpen={drawerOpen}
+              onClose={() => {
+                setDrawerOpen(false)
+                setIsEditMode(false)
+                setSelectedUnity(null)
+                setIsBulkMode(false)
+                setBulkText('')
+                reset({ name: '' })
+              }}
+              title={title}
+              primaryLabel={primaryLabel}
+              secondaryLabel={secondaryLabel}
+              onPrimaryAction={onPrimaryAction}
+              onSecondaryAction={onSecondaryAction}
+              isLoading={isSubmitting || createUnitiesBulk.isPending}
+              headerActions={headerActions}
+            >
+              {selectedUnity && !isEditMode ? (
+                <Stack color="fg" gap={2} mb={6}>
+                  <Text>
+                    <b>Unidade:</b> {selectedUnity.name}
+                  </Text>
+                  <Text>
+                    <b>Criado em:</b>{' '}
+                    <Tag.Root colorPalette="gray" size="sm">
+                      {formatDate(selectedUnity.createdAt)}
+                    </Tag.Root>
+                  </Text>
+                  <Text>
+                    <b>Atualizado em:</b>{' '}
+                    <Tag.Root colorPalette="gray" size="sm">
+                      {formatDate(selectedUnity.updatedAt)}
+                    </Tag.Root>
+                  </Text>
+                </Stack>
+              ) : null}
+
+              {isNew && (
+                <Flex align="center" gap={3} mb={4}>
+                  <Switch.Root
+                    checked={isBulkMode}
+                    onCheckedChange={(e) => setIsBulkMode(e.checked)}
+                    colorPalette="blue"
+                  />
+                  <Text fontSize="sm" fontWeight="medium">
+                    Cadastro em massa
+                  </Text>
+                </Flex>
+              )}
+
+              {isBulkMode ? (
+                <Stack gap={2}>
+                  <Text fontSize="sm" color="fg.muted">
+                    Digite uma unidade por linha:
+                  </Text>
+                  <Textarea
+                    value={bulkText}
+                    onChange={(e) => setBulkText(e.target.value)}
+                    placeholder="Obra da Piedade - Sede&#10;Obra da Piedade - Filial 1&#10;Obra da Piedade - Filial 2"
+                    rows={10}
+                    resize="vertical"
+                  />
+                  <Text fontSize="xs" color="fg.muted">
+                    {bulkText.split('\n').filter((line) => line.trim().length > 0).length}{' '}
+                    unidade(s) para cadastrar
+                  </Text>
+                </Stack>
+              ) : (
+                <Input
+                  label="Nome da unidade"
+                  placeholder="Ex.: Obra da Piedade - Sede"
+                  mb={6}
+                  disabled={!canEdit}
+                  {...register('name')}
+                  error={errors.name?.message}
+                />
+              )}
+            </DrawerForm>
+          </Flex>
+        </Flex>
       </Stack>
     </PageContainer>
   )

@@ -1,14 +1,22 @@
 // src/renderer/src/hooks/unity/useUnities.tsx
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getAllUnities, getUnityById, createUnity, createUnitiesBulk, updateUnity, deleteUnity } from '../../services/unityService'
+import {
+  getAllUnities,
+  getUnityById,
+  createUnity,
+  createUnitiesBulk,
+  updateUnity,
+  deleteUnity
+} from '../../services/unityService'
 import { CreateUnity, UpdateUnity } from '../../schemas/unitySchema'
 
-export const useUnities = () => {
+export const useUnities = (options?: { fetchAll?: boolean }) => {
   const queryClient = useQueryClient()
 
   const unities = useQuery<Unity[]>({
     queryKey: ['unities', 'all'],
-    queryFn: () => getAllUnities()
+    queryFn: () => getAllUnities(),
+    enabled: options?.fetchAll ?? true
   })
 
   const getUnity = (id: number) => {

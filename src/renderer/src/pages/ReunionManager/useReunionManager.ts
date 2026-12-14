@@ -1,4 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
+import { usePaginatedList } from '../../hooks/usePaginatedList'
+import { getReunionsPage } from '../../services/reunionService'
 import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -28,7 +30,7 @@ export function useReunionManager() {
   const [statusInput, setStatusInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState<
-    { startDate?: string; endDate?: string; status?: string; search?: string } | undefined
+    { startDate?: string; endDate?: string; status?: string } | undefined
   >(undefined)
   const navigate = useNavigate()
 
@@ -43,25 +45,21 @@ export function useReunionManager() {
     defaultValues: defaultReunion
   })
 
-  const { reunions, createReunion, updateReunion, deleteReunion } = useReunions(activeFilter)
+  const { createReunion, updateReunion, deleteReunion } = useReunions(undefined, {
+    fetchAll: false
+  })
+  const reunions = usePaginatedList({
+    queryKey: ['reunions', 'page', activeFilter],
+    search: searchQuery.trim(),
+    queryFn: (request) => getReunionsPage(request, activeFilter)
+  })
   useUnsavedChanges(drawerOpen && isDirty && !isSubmitting)
-
-  const displayedReunions: Reunion[] = useMemo(
-    () =>
-      (reunions.data ?? []).filter((reunion) =>
-        reunion.name
-          .toLocaleLowerCase('pt-BR')
-          .includes(searchQuery.trim().toLocaleLowerCase('pt-BR'))
-      ),
-    [searchQuery, reunions.data]
-  )
 
   const handleFilter = () => {
     setActiveFilter({
       startDate: startDateInput || undefined,
       endDate: endDateInput || undefined,
-      status: statusInput || undefined,
-      search: searchQuery || undefined
+      status: statusInput || undefined
     })
   }
 
@@ -258,7 +256,8 @@ export function useReunionManager() {
       activeFilter?.status
     ),
     clearFilters,
-    reunions: displayedReunions,
+    reunions: reunions.items,
+    pagination: reunions.pagination,
     handleRowClick,
     handleAddNew,
     handleCloseDrawer,

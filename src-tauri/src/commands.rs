@@ -1,4 +1,5 @@
 use serde::Deserialize;
+use crate::database::pagination::{Page, PageRequest};
 use serde_json::Value;
 use tauri::State;
 use crate::database::{DbState, reunion::*, prontuario::*, atendimento::*, unity::*, treatment::*, delivery::*, cash_register::*, cash_ticket::*, cash_expense::*};
@@ -26,6 +27,16 @@ pub fn reunion_create(data: Reunion, state: State<'_, DbState>) -> Result<Reunio
 pub fn reunion_get_all(filters: Option<ReunionFilters>, state: State<'_, DbState>) -> Result<Vec<Reunion>, String> {
     let db = db!(state);
     get_all_reunions(&db, filters).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn reunion_get_page(
+    request: PageRequest,
+    filters: Option<ReunionFilters>,
+    state: State<'_, DbState>,
+) -> Result<Page<Reunion>, String> {
+    let db = db!(state);
+    get_reunions_page(&db, request, filters).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -60,6 +71,15 @@ pub fn prontuario_create(data: Prontuario, state: State<'_, DbState>) -> Result<
 pub fn prontuario_get_all(state: State<'_, DbState>) -> Result<Vec<Prontuario>, String> {
     let db = db!(state);
     get_all_prontuarios(&db).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn prontuario_get_page(
+    request: PageRequest,
+    state: State<'_, DbState>,
+) -> Result<Page<Prontuario>, String> {
+    let db = db!(state);
+    get_prontuarios_page(&db, request).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -176,6 +196,15 @@ pub fn unity_create_bulk(names: Vec<String>, state: State<'_, DbState>) -> Resul
 pub fn unity_get_all(state: State<'_, DbState>) -> Result<Vec<Unity>, String> {
     let db = db!(state);
     get_all_unities(&db).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn unity_get_page(
+    request: PageRequest,
+    state: State<'_, DbState>,
+) -> Result<Page<Unity>, String> {
+    let db = db!(state);
+    get_unities_page(&db, request).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

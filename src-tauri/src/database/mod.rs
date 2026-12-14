@@ -5,6 +5,7 @@ pub mod reunion;
 pub mod prontuario;
 pub mod atendimento;
 pub mod unity;
+pub mod pagination;
 pub mod treatment;
 pub mod delivery;
 pub mod cash_register;

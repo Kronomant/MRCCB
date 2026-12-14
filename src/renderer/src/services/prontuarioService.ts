@@ -1,3 +1,4 @@
+import type { Page, PageRequest } from '../types/pagination'
 // src/renderer/src/services/prontuarioService.ts
 import { invoke } from '@tauri-apps/api/core'
 import { CreateProntuario, UpdateProntuario } from '../schemas/prontuarioSchema'
@@ -7,11 +8,11 @@ export async function getAllProntuarios(): Promise<Prontuario[]> {
 }
 
 export async function getProntuarioById(id: number): Promise<Prontuario | undefined> {
-  return await invoke<Prontuario | null>('prontuario_get_by_id', { id }) ?? undefined
+  return (await invoke<Prontuario | null>('prontuario_get_by_id', { id })) ?? undefined
 }
 
 export async function getProntuarioByNumber(number: number): Promise<Prontuario | undefined> {
-  return await invoke<Prontuario | null>('prontuario_get_by_number', { number }) ?? undefined
+  return (await invoke<Prontuario | null>('prontuario_get_by_number', { number })) ?? undefined
 }
 
 export async function getProntuariosByIds(ids: number[]): Promise<Prontuario[]> {
@@ -36,4 +37,8 @@ export async function updateProntuario(data: UpdateProntuario): Promise<Prontuar
 
 export async function deleteProntuario(id: number): Promise<boolean> {
   return await invoke<boolean>('prontuario_delete', { id })
+}
+
+export async function getProntuariosPage(request: PageRequest): Promise<Page<Prontuario>> {
+  return await invoke<Page<Prontuario>>('prontuario_get_page', { request })
 }

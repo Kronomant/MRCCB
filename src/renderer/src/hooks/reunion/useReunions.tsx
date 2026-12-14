@@ -1,13 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getAllReunions, createReunion, updateReunion, deleteReunion } from '../../services/reunionService'
+import {
+  getAllReunions,
+  createReunion,
+  updateReunion,
+  deleteReunion
+} from '../../services/reunionService'
 import { CreateReunion, UpdateReunion } from '../../schemas/reunionSchema'
 
-export const useReunions = (filters?: { startDate?: string; endDate?: string; status?: string }) => {
+export const useReunions = (
+  filters?: { startDate?: string; endDate?: string; status?: string },
+  options?: { fetchAll?: boolean }
+) => {
   const queryClient = useQueryClient()
 
   const reunions = useQuery({
     queryKey: ['reunions', filters],
-    queryFn: () => getAllReunions(filters)
+    queryFn: () => getAllReunions(filters),
+    enabled: options?.fetchAll ?? true
   })
 
   const createReunionMutation = useMutation({
@@ -40,7 +49,7 @@ export const useReunions = (filters?: { startDate?: string; endDate?: string; st
     }
   })
 
-  return { 
+  return {
     reunions,
     createReunion: createReunionMutation,
     updateReunion: updateReunionMutation,

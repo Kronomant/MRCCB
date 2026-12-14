@@ -21,12 +21,14 @@ pub fn run() {
             // Reunion
             commands::reunion_create,
             commands::reunion_get_all,
+            commands::reunion_get_page,
             commands::reunion_get_by_id,
             commands::reunion_update,
             commands::reunion_delete,
             // Prontuario
             commands::prontuario_create,
             commands::prontuario_get_all,
+            commands::prontuario_get_page,
             commands::prontuario_get_by_id,
             commands::prontuario_get_by_number,
             commands::prontuario_get_by_ids,
@@ -47,6 +49,7 @@ pub fn run() {
             commands::unity_create,
             commands::unity_create_bulk,
             commands::unity_get_all,
+            commands::unity_get_page,
             commands::unity_get_by_id,
             commands::unity_update,
             commands::unity_delete,
