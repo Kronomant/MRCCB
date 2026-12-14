@@ -120,37 +120,40 @@ const dashboardSteps: DriveStep[] = [
     }
   },
   {
-    element: '#dashboard-atendimentos-chart',
+    element: '#dashboard-filters',
     popover: {
-      title: 'Atendimentos por Unidade',
-      description: 'Este gráfico mostra a distribuição de atendimentos entre as unidades.',
+      title: 'Ano e casa de oração',
+      description:
+        'Selecione o ano, escolha uma casa de oração e compare com outro ano. Os filtros atualizam todo o relatório.',
       side: 'bottom',
+      align: 'center'
+    }
+  },
+  {
+    element: '#dashboard-summary',
+    popover: {
+      title: 'Resumo anual',
+      description:
+        'Confira os atendimentos, o gasto total e quantos atendimentos ainda estão sem devolução na tela da reunião.',
+      side: 'bottom',
+      align: 'center'
+    }
+  },
+  {
+    element: '#dashboard-costs',
+    popover: {
+      title: 'Gastos separados',
+      description: 'Veja os valores de espécie, cartão, cestas e roupas que compõem o gasto total.',
+      side: 'top',
       align: 'center'
     }
   },
   {
     element: '#dashboard-historico-chart',
     popover: {
-      title: 'Histórico de Atendimentos',
-      description: 'Acompanhe a evolução dos atendimentos ao longo do tempo.',
-      side: 'bottom',
-      align: 'center'
-    }
-  },
-  {
-    element: '#dashboard-tipos-chart',
-    popover: {
-      title: 'Tipos de Atendimento',
-      description: 'Veja a distribuição percentual por tipo de atendimento.',
-      side: 'top',
-      align: 'center'
-    }
-  },
-  {
-    element: '#dashboard-heatmap',
-    popover: {
-      title: 'Mapa de Calor',
-      description: 'Identifique padrões de dias e horários mais movimentados.',
+      title: 'Histórico mensal',
+      description:
+        'Acompanhe os doze meses e compare anos. Abaixo dos gráficos, veja os meses com mais e menos atendimentos.',
       side: 'top',
       align: 'center'
     }

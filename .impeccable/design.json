@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T13:37:21.509Z",
+  "title": "Design System: Gestão da Obra da Piedade",
+  "extensions": {
+    "colorMeta": {
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "canvas light",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "canvas dark",
+        "canonical": "#1b1b1f",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "soft-light": {
+        "role": "neutral",
+        "displayName": "soft light",
+        "canonical": "#f8f8f8",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "soft-dark": {
+        "role": "neutral",
+        "displayName": "soft dark",
+        "canonical": "#222222",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "muted light",
+        "canonical": "#f2f2f2",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "muted dark",
+        "canonical": "#282828",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "ink light",
+        "canonical": "#222222",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "ink dark",
+        "canonical": "rgba(255, 255, 255, 0.87)",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "report-blue-light": {
+        "role": "primary",
+        "displayName": "report blue light",
+        "canonical": "#2463a6",
+        "tonalRamp": [
+          "#14204a",
+          "#1a3478",
+          "#173da6",
+          "#2563eb",
+          "#60a5fa",
+          "#a3cfff",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "report-blue-dark": {
+        "role": "primary",
+        "displayName": "report blue dark",
+        "canonical": "#7ab8f5",
+        "tonalRamp": [
+          "#14204a",
+          "#1a3478",
+          "#173da6",
+          "#2563eb",
+          "#60a5fa",
+          "#a3cfff",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "comparison-light": {
+        "role": "neutral",
+        "displayName": "comparison light",
+        "canonical": "#6e7785",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "comparison-dark": {
+        "role": "neutral",
+        "displayName": "comparison dark",
+        "canonical": "#c4c9d1",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "warning-light": {
+        "role": "semantic",
+        "displayName": "warning light",
+        "canonical": "#8a4b0f",
+        "tonalRamp": [
+          "#3b1106",
+          "#6c2710",
+          "#92310a",
+          "#ea580c",
+          "#fb923c",
+          "#fdba74",
+          "#ffedd5",
+          "#fff7ed"
+        ]
+      },
+      "warning-dark": {
+        "role": "semantic",
+        "displayName": "warning dark",
+        "canonical": "#efb66f",
+        "tonalRamp": [
+          "#3b1106",
+          "#6c2710",
+          "#92310a",
+          "#ea580c",
+          "#fb923c",
+          "#fdba74",
+          "#ffedd5",
+          "#fff7ed"
+        ]
+      },
+      "report-border-light": {
+        "role": "neutral",
+        "displayName": "report border light",
+        "canonical": "#e2e5e9",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "report-border-dark": {
+        "role": "neutral",
+        "displayName": "report border dark",
+        "canonical": "#3b3e45",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "report-muted-light": {
+        "role": "neutral",
+        "displayName": "report muted light",
+        "canonical": "#626872",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "report-muted-dark": {
+        "role": "neutral",
+        "displayName": "report muted dark",
+        "canonical": "#b4b7bf",
+        "tonalRamp": [
+          "#282828",
+          "#616161",
+          "#7f7f7f",
+          "#a3a3a3",
+          "#d1d1d1",
+          "#eeeeee",
+          "#f7f7f7",
+          "#fdfdfd"
+        ]
+      },
+      "selection-light": {
+        "role": "primary",
+        "displayName": "selection light",
+        "canonical": "#dbeafe",
+        "tonalRamp": [
+          "#14204a",
+          "#1a3478",
+          "#173da6",
+          "#2563eb",
+          "#60a5fa",
+          "#a3cfff",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "selection-dark": {
+        "role": "primary",
+        "displayName": "selection dark",
+        "canonical": "#14204a",
+        "tonalRamp": [
+          "#14204a",
+          "#1a3478",
+          "#173da6",
+          "#2563eb",
+          "#60a5fa",
+          "#a3cfff",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "selection-ink-light": {
+        "role": "primary",
+        "displayName": "selection ink light",
+        "canonical": "#173da6",
+        "tonalRamp": [
+          "#14204a",
+          "#1a3478",
+          "#173da6",
+          "#2563eb",
+          "#60a5fa",
+          "#a3cfff",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      },
+      "focus-blue": {
+        "role": "primary",
+        "displayName": "focus blue",
+        "canonical": "#3b82f6",
+        "tonalRamp": [
+          "#14204a",
+          "#1a3478",
+          "#173da6",
+          "#2563eb",
+          "#60a5fa",
+          "#a3cfff",
+          "#dbeafe",
+          "#eff6ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "page title",
+        "purpose": "Shared h1."
+      },
+      "section-title": {
+        "displayName": "section title",
+        "purpose": "Report section h2."
+      },
+      "metric": {
+        "displayName": "metric",
+        "purpose": "Annual totals."
+      },
+      "metric-narrow": {
+        "displayName": "metric narrow",
+        "purpose": "Annual totals at max-width 767px."
+      },
+      "body": {
+        "displayName": "body",
+        "purpose": "Annual report copy."
+      },
+      "filter-label": {
+        "displayName": "filter label",
+        "purpose": "Visible native filter labels."
+      },
+      "note": {
+        "displayName": "note",
+        "purpose": "Notes, comparisons and table headers."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "chart-animation",
+        "value": "false",
+        "purpose": "AnnualCharts.tsx sets Chart.js animation:false."
+      },
+      {
+        "name": "monthly-chevron",
+        "value": "transform 160ms ease-out",
+        "purpose": "Monthly disclosure; none under prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "sidebar-collapse",
+        "value": "width 160ms ease, padding 160ms ease",
+        "purpose": "Existing sidebar collapse."
+      },
+      {
+        "name": "navigation-state",
+        "value": "background-color 0.2s, color 0.2s",
+        "purpose": "Existing sidebar navigation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "dashboard-stack-charts",
+        "value": "1199px"
+      },
+      {
+        "name": "dashboard-narrow",
+        "value": "767px"
+      }
+    ],
+    "evidence": {
+      "sources": [
+        "src/renderer/src/styles/_base.scss",
+        "src/renderer/src/shared/components/ui/theme.ts",
+        "src/renderer/src/shared/components/PageHeader/Header.tsx",
+        "src/renderer/src/shared/components/PageContainer/PageContainer.tsx",
+        "src/renderer/src/shared/components/Sidebar/Sidebar.tsx",
+        "src/renderer/src/shared/components/Sidebar/Sidebar.style.scss",
+        "src/renderer/src/pages/Dashboard/dashboard.scss",
+        "src/renderer/src/pages/Dashboard/Dashboard.tsx",
+        "src/renderer/src/pages/Dashboard/components/AnnualCharts.tsx",
+        "src/renderer/src/pages/Dashboard/components/ReportTables.tsx"
+      ],
+      "screenshots": [
+        ".impeccable/review/dashboard/final-light/1440x1000.png",
+        ".impeccable/review/dashboard/final-dark/390x844.png"
+      ],
+      "notes": "No replacement visual world. Snippet numbers are examples. Tonal ramps are eight-step samples of existing Chakra blue/orange and project grayscale scales for panel display; canonical values remain exact source values. Breakpoint md is minimum width; dashboard breakpoints are maximum widths. Button snippet padding resolves inherited sm variant px=3.5 (14px), which overrides base px=3 in the merged Chakra recipe. No new motion, assets or UI edits."
+    }
+  },
+  "components": [
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Export action using the incumbent Chakra outline recipe.",
+      "html": "<button class=\"ds-button-outline\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3\"/></svg>Exportar CSV</button>",
+      "css": ".ds-button-outline{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;font-size:14px;font-weight:500;line-height:20px;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background-color .2s;background:transparent;color:var(--chakra-colors-gray-fg,#27272a);border-color:var(--chakra-colors-gray-border,#e4e4e7)}.ds-button-outline:hover{background:var(--chakra-colors-gray-subtle,#f4f4f5)}.ds-button-outline:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}.ds-button-outline:active{background:transparent}.ds-button-outline:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low emphasis refresh action.",
+      "html": "<button class=\"ds-button-ghost\">Atualizar</button>",
+      "css": ".ds-button-ghost{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;font-size:14px;font-weight:500;line-height:20px;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background-color .2s;background:transparent;color:var(--chakra-colors-gray-fg,#27272a);border-color:transparent}.ds-button-ghost:hover{background:var(--chakra-colors-gray-subtle,#f4f4f5)}.ds-button-ghost:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}.ds-button-ghost:active{background:transparent}.ds-button-ghost:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Solid button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "Retry action in a recoverable error state.",
+      "html": "<button class=\"ds-button-solid\">Tentar novamente</button>",
+      "css": ".ds-button-solid{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;font-size:14px;font-weight:500;line-height:20px;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background-color .2s;background:var(--chakra-colors-gray-solid,#18181b);color:var(--chakra-colors-gray-contrast,#ffffff);border-color:transparent}.ds-button-solid:hover{background:color-mix(in srgb,var(--chakra-colors-gray-solid,#18181b) 90%,transparent)}.ds-button-solid:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}.ds-button-solid:active{background:var(--chakra-colors-gray-solid,#18181b)}.ds-button-solid:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Native report select",
+      "kind": "input",
+      "refersTo": "report-select",
+      "description": "Visible label and native year selection.",
+      "html": "<label class=\"ds-filter\">Ano<select class=\"ds-select\"><option>2026</option><option>2025</option></select></label>",
+      "css": ".ds-filter{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--color-text,#222222)}.ds-select,.ds-search{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;box-sizing:border-box;width:100%;min-width:0;height:40px;border:1px solid var(--dashboard-line,#e2e5e9);border-radius:6px;background:var(--color-background,#ffffff);color:var(--color-text,#222222);padding:0 10px;font-size:14px;line-height:1.6}.ds-select:hover,.ds-search:hover{border-color:var(--dashboard-muted,#626872)}.ds-select:focus-visible,.ds-search:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}.ds-select:active,.ds-search:active{background:var(--color-background,#ffffff)}"
+    },
+    {
+      "name": "Report search",
+      "kind": "input",
+      "refersTo": "report-search",
+      "description": "Table-local search field with a leading SVG icon.",
+      "html": "<label class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/></svg><input class=\"ds-search\" aria-label=\"Buscar casa nesta tabela\" placeholder=\"Buscar casa de oração\"></label>",
+      "css": ".ds-filter{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--color-text,#222222)}.ds-select,.ds-search{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;box-sizing:border-box;width:100%;min-width:0;height:40px;border:1px solid var(--dashboard-line,#e2e5e9);border-radius:6px;background:var(--color-background,#ffffff);color:var(--color-text,#222222);padding:0 10px;font-size:14px;line-height:1.6}.ds-select:hover,.ds-search:hover{border-color:var(--dashboard-muted,#626872)}.ds-select:focus-visible,.ds-search:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}.ds-select:active,.ds-search:active{background:var(--color-background,#ffffff)}.ds-search-wrap{position:relative;display:flex;width:225px;align-items:center}.ds-search-icon{position:absolute;left:10px;color:var(--dashboard-muted,#626872);pointer-events:none}.ds-search{padding-left:32px}.ds-search::placeholder{color:var(--dashboard-muted,#626872);opacity:1}"
+    },
+    {
+      "name": "Selected navigation",
+      "kind": "nav",
+      "refersTo": "navigation-selected",
+      "description": "Selected item in the existing sidebar.",
+      "html": "<nav aria-label=\"Navegação principal\"><a class=\"ds-nav-selected\" href=\"#dashboard\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21.21 15.89A10 10 0 1 1 8.11 2.79M22 12A10 10 0 0 0 12 2v10z\"/></svg>Dashboard</a></nav>",
+      "css": ".ds-nav-selected{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:40px;padding:8px;border-radius:6px;background:var(--chakra-colors-blue-subtle,#dbeafe);color:var(--chakra-colors-blue-fg,#173da6);font-size:14px;text-decoration:none;transition:background-color .2s,color .2s}.ds-nav-selected:hover,.ds-nav-selected:active{background:var(--chakra-colors-blue-subtle,#dbeafe)}.ds-nav-selected:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}:host-context(.dark) .ds-nav-selected{color:#ffffff}"
+    },
+    {
+      "name": "Chart panel",
+      "kind": "card",
+      "refersTo": "chart-panel",
+      "description": "Flat bordered panel with its native download action; chart values remain in the live Chart.js component.",
+      "html": "<section class=\"ds-chart\"><div class=\"ds-chart-heading\"><div><h2 class=\"ds-chart-title\">Atendimentos mês a mês</h2><p class=\"ds-chart-note\">Janeiro a dezembro, no período selecionado.</p></div><button class=\"ds-chart-download\" aria-label=\"Baixar gráfico em PNG\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3\"/></svg></button></div></section>",
+      "css": ".ds-chart{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;box-sizing:border-box;padding:20px;border:1px solid var(--dashboard-line,#e2e5e9);border-radius:12px;color:var(--color-text,#222222);background:var(--color-background,#ffffff)}.ds-chart-heading{display:flex;align-items:start;justify-content:space-between;gap:16px}.ds-chart-title{margin:0;font-size:16px;font-weight:600;line-height:1.4}.ds-chart-note{margin:4px 0 0;font-size:13px;color:var(--dashboard-muted,#626872);line-height:1.6}.ds-chart-download{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;padding:0;border:1px solid var(--dashboard-line,#e2e5e9);border-radius:6px;background:transparent;color:inherit;cursor:pointer}.ds-chart-download:hover{background:var(--color-background-mute,#f2f2f2)}.ds-chart-download:active{background:var(--color-background-soft,#f8f8f8)}.ds-chart-download:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}"
+    },
+    {
+      "name": "Annual measure",
+      "kind": "custom",
+      "refersTo": "annual-metric",
+      "description": "Inline annual metric with tabular numbers, note and no elevated card.",
+      "html": "<dl class=\"ds-measure\"><dt class=\"ds-measure-label\">Atendimentos no ano</dt><dd class=\"ds-measure-value\">462</dd><p class=\"ds-measure-note\">696 cestas registradas no período</p></dl>",
+      "css": ".ds-measure{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;margin:0;color:var(--color-text,#222222);font-variant-numeric:tabular-nums}.ds-measure-label{font-size:14px;font-weight:500;margin-bottom:6px}.ds-measure-value{margin:0 0 6px;font-size:28px;font-weight:600;letter-spacing:-.025em;line-height:1.35}.ds-measure-note{margin:0;font-size:12px;color:var(--dashboard-muted,#626872);line-height:1.6}"
+    },
+    {
+      "name": "Report table",
+      "kind": "custom",
+      "refersTo": "report-table",
+      "description": "Horizontally scrollable detail table with aligned numerical columns.",
+      "html": "<div class=\"ds-table-scroll\" role=\"region\" aria-label=\"Exemplo de valores por casa de oração\" tabindex=\"0\"><table class=\"ds-table\"><thead><tr><th scope=\"col\">Casa de oração</th><th scope=\"col\">Atendimentos</th><th scope=\"col\">Gasto total</th></tr></thead><tbody><tr><th scope=\"row\">Casa de oração</th><td>12</td><td>R$ 1.200,00</td></tr></tbody></table></div>",
+      "css": ".ds-table-scroll{overflow:auto;border:1px solid var(--dashboard-line,#e2e5e9);border-radius:8px}.ds-table-scroll:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;}.ds-table{font-family:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",Helvetica,Arial,sans-serif;width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;color:var(--color-text,#222222)}.ds-table th,.ds-table td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--dashboard-line,#e2e5e9)}.ds-table th:first-child{text-align:left;min-width:160px;max-width:280px;white-space:normal;overflow-wrap:anywhere}.ds-table thead{background:var(--color-background-soft,#f8f8f8)}.ds-table thead th{font-size:12px;font-weight:500;color:var(--dashboard-muted,#626872)}.ds-table tbody th{font-weight:500}.ds-table tbody tr:hover{background:var(--color-background-soft,#f8f8f8)}.ds-table tbody tr:last-child>*{border-bottom:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Não estabelecido. Este registro descreve o sistema existente, sem atribuir uma metáfora ou preferência estética nova ao usuário.",
+    "overview": "A aplicação usa Chakra UI, tipografia sans serif e superfícies neutras com temas claro e escuro. A extensão anual mantém o cabeçalho, os controles compactos, a navegação lateral e a preferência de tema da aplicação. Hierarquia vem de tamanho, peso, espaçamento e bordas.\n\nO dashboard apresenta medidas em linha, composição dos gastos, gráficos e tabelas. Os componentes abaixo descrevem esse vocabulário observado; as regras específicas de relatório se aplicam à extensão anual, sem substituir as receitas Chakra nas demais páginas.",
+    "keyCharacteristics": [
+      "Superfícies neutras em temas claro e escuro.",
+      "Azul para seleção e série principal; cinza para comparação.",
+      "Bordas completas, curvas discretas e ausência de sombra nos painéis do relatório.",
+      "Números tabulares, valores alinhados e controles com rótulos visíveis."
+    ],
+    "rules": [
+      {
+        "name": "The Paired Theme Rule",
+        "body": "Aplicar os pares claro/escuro pelo modo vigente, mantendo o papel de cada cor em ambos os temas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Series Identity Rule",
+        "body": "Usar azul para o ano selecionado e cinza para o ano comparado; manter o tracejado da comparação no gráfico de linhas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numeric Alignment Rule",
+        "body": "Manter `font-variant-numeric: tabular-nums` no relatório e alinhar as colunas numéricas à direita.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do preservar o par claro/escuro e os aliases de superfície de cada tema.",
+      "Do manter números tabulares e alinhamento à direita nas colunas numéricas.",
+      "Do usar 40px nos filtros nativos e outline de foco de 2px com offset de 2px.",
+      "Do preservar a comparação cinza com tracejado [6, 5] no gráfico de linhas.",
+      "Do manter a rolagem horizontal dentro da tabela e os rótulos visíveis dos filtros."
+    ],
+    "donts": [
+      "Don't substituir o azul do relatório pelo primitivo --blue-500 da escala global.",
+      "Don't acrescentar sombra estrutural aos painéis planos do relatório.",
+      "Don't adicionar animação de entrada aos gráficos anuais.",
+      "Don't uniformizar os raios md, lg, xl e 10px dos componentes existentes."
+    ]
+  }
+}
