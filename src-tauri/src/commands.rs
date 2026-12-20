@@ -76,10 +76,11 @@ pub fn prontuario_get_all(state: State<'_, DbState>) -> Result<Vec<Prontuario>, 
 #[tauri::command]
 pub fn prontuario_get_page(
     request: PageRequest,
+    filters: Option<ProntuarioFilters>,
     state: State<'_, DbState>,
 ) -> Result<Page<Prontuario>, String> {
     let db = db!(state);
-    get_prontuarios_page(&db, request).map_err(|e| e.to_string())
+    get_prontuarios_page(&db, request, filters).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

@@ -1,5 +1,6 @@
 import { usePaginatedList } from '../../hooks/usePaginatedList'
 import { getProntuariosPage } from '../../services/prontuarioService'
+import type { ProntuarioFilters } from '../../services/prontuarioService'
 import {
   Button,
   Flex,
@@ -48,10 +49,14 @@ const date = (value: string) => new Date(value).toLocaleDateString('pt-BR')
 export const ProntuarioManager = () => {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [status, setStatus] = useState<ProntuarioFilters['status'] | ''>('')
+  const [pendingDelivery, setPendingDelivery] = useState('')
   const [editing, setEditing] = useState<Prontuario | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [returnToDetail, setReturnToDetail] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
   const { startTutorial, hasSeenTutorial } = useTutorialContext()
   const {
     register,
@@ -67,10 +72,14 @@ export const ProntuarioManager = () => {
     fetchAll: false,
     fetchActive: false
   })
+  const filters: ProntuarioFilters = {
+    status: status || undefined,
+    hasPendingDelivery: pendingDelivery === '' ? undefined : pendingDelivery === 'pending'
+  }
   const list = usePaginatedList({
-    queryKey: ['prontuarios', 'page'],
+    queryKey: ['prontuarios', 'page', filters],
     search: search.trim(),
-    queryFn: getProntuariosPage
+    queryFn: (request) => getProntuariosPage(request, filters)
   })
   const { unities } = useUnities()
   useUnsavedChanges(open && isDirty && !isSubmitting)
@@ -80,15 +89,21 @@ export const ProntuarioManager = () => {
   useEffect(() => {
     if (!hasSeenTutorial('prontuarioManager')) startTutorial('prontuarioManager')
   }, [])
-  const canSwitch = () => !open || !isDirty || window.confirm('Descartar as alterações não salvas?')
+  const canSwitch = () =>
+    !isSubmitting && (!open || !isDirty || window.confirm('Descartar as alterações não salvas?'))
   const close = () => {
     setOpen(false)
     setEditing(null)
     reset(defaults)
     setSaveError(null)
+    if (returnToDetail) setDetailOpen(true)
+    setReturnToDetail(false)
   }
-  const edit = (item: Prontuario | null) => {
+  const edit = (item: Prontuario | null, fromDetail = false) => {
     if (!canSwitch()) return
+    setNotice(null)
+    setReturnToDetail(fromDetail)
+    setDetailOpen(false)
     setEditing(item)
     reset(
       item
@@ -106,14 +121,20 @@ export const ProntuarioManager = () => {
   const view = (item: Prontuario) => {
     if (!canSwitch()) return
     close()
+    setNotice(null)
     setSelectedId(item.id)
     setDetailOpen(true)
   }
   const submit = async (data: CreateProntuario) => {
     setSaveError(null)
     try {
-      if (editing) await updateProntuario.mutateAsync({ id: editing.id, ...data })
-      else await createProntuario.mutateAsync(data)
+      if (editing) {
+        await updateProntuario.mutateAsync({ id: editing.id, ...data })
+        setNotice('Prontuário atualizado com sucesso.')
+      } else {
+        await createProntuario.mutateAsync(data)
+        setNotice('Prontuário adicionado com sucesso.')
+      }
       close()
     } catch {
       setSaveError(
@@ -121,7 +142,12 @@ export const ProntuarioManager = () => {
       )
     }
   }
-  const query = search.trim().toLocaleLowerCase('pt-BR')
+  const hasFilters = !!(search.trim() || status || pendingDelivery)
+  const clearFilters = () => {
+    setSearch('')
+    setStatus('')
+    setPendingDelivery('')
+  }
   const columns: Column<Prontuario>[] = [
     { header: 'Número', accessor: 'number' },
     {
@@ -187,27 +213,69 @@ export const ProntuarioManager = () => {
           </Flex>
         </PageHeader>
       </Box>
-      <Flex id="prontuarios-search" gap={2} align="end" flexShrink={0}>
-        <Input
-          label="Buscar prontuário"
-          placeholder="Número, pendente ou em dia"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          width="320px"
-        />
-        {search && (
-          <Button variant="ghost" onClick={() => setSearch('')}>
-            Limpar
+      <Flex id="prontuarios-search" gap={2} align="end" flexShrink={0} wrap="wrap">
+        <Box width={{ base: 'full', md: '320px' }}>
+          <Input
+            label="Buscar prontuário"
+            placeholder="Número, pendente ou em dia"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </Box>
+        <Field.Root gap={1} width={{ base: 'full', sm: '180px' }}>
+          <Field.Label htmlFor="prontuarios-status" fontSize="sm" color="fg.muted">
+            Status
+          </Field.Label>
+          <NativeSelect.Root>
+            <NativeSelect.Field
+              id="prontuarios-status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as typeof status)}
+            >
+              <option value="">Todos</option>
+              <option value="active">Ativo</option>
+              <option value="inactive">Inativo</option>
+            </NativeSelect.Field>
+            <NativeSelect.Indicator />
+          </NativeSelect.Root>
+        </Field.Root>
+        <Field.Root gap={1} width={{ base: 'full', sm: '180px' }}>
+          <Field.Label htmlFor="prontuarios-pending" fontSize="sm" color="fg.muted">
+            Pendências
+          </Field.Label>
+          <NativeSelect.Root>
+            <NativeSelect.Field
+              id="prontuarios-pending"
+              value={pendingDelivery}
+              onChange={(e) => setPendingDelivery(e.target.value)}
+            >
+              <option value="">Todas</option>
+              <option value="pending">Pendente</option>
+              <option value="current">Em dia</option>
+            </NativeSelect.Field>
+            <NativeSelect.Indicator />
+          </NativeSelect.Root>
+        </Field.Root>
+        {(search || status || pendingDelivery) && (
+          <Button variant="ghost" onClick={clearFilters}>
+            Limpar filtros
           </Button>
         )}
       </Flex>
+      {notice && !detailOpen && !open && (
+        <Text role="status" fontSize="sm" color="green.fg">
+          {notice}
+        </Text>
+      )}
       <OperationWorkspace
         open={open}
         panel={
           <DrawerForm
             isOpen={open}
             onClose={close}
-            title={editing ? 'Editar Prontuário' : 'Novo Prontuário'}
+            title={editing ? `Editar prontuário #${editing.number}` : 'Novo prontuário'}
+            primaryLabel={editing ? 'Salvar alterações' : 'Adicionar prontuário'}
+            secondaryLabel={returnToDetail ? 'Voltar aos detalhes' : 'Cancelar'}
             onPrimaryAction={handleSubmit(submit)}
             isLoading={isSubmitting || createProntuario.isPending || updateProntuario.isPending}
             isDirty={isDirty}
@@ -222,6 +290,7 @@ export const ProntuarioManager = () => {
                 onFocus={(e) => e.target.select()}
                 {...register('number', { valueAsNumber: true })}
                 error={errors.number?.message}
+                disabled={isSubmitting}
               />
               <Controller
                 name="unityId"
@@ -229,6 +298,7 @@ export const ProntuarioManager = () => {
                 render={({ field }) => (
                   <Field.Root invalid={!!errors.unityId} gap={1}>
                     <SelectRoot
+                      disabled={isSubmitting}
                       collection={units}
                       value={[String(field.value)]}
                       onValueChange={(details) => field.onChange(Number(details.value[0]))}
@@ -259,7 +329,7 @@ export const ProntuarioManager = () => {
                 <Field.Label fontSize="sm" color="fg.muted">
                   Status
                 </Field.Label>
-                <NativeSelect.Root size="sm">
+                <NativeSelect.Root size="sm" disabled={isSubmitting}>
                   <NativeSelect.Field {...register('status')}>
                     <option value="active">Ativo</option>
                     <option value="inactive">Inativo</option>
@@ -275,6 +345,7 @@ export const ProntuarioManager = () => {
                 control={control}
                 render={({ field }) => (
                   <Checkbox.Root
+                    disabled={isSubmitting}
                     checked={field.value}
                     onCheckedChange={(details) => field.onChange(!!details.checked)}
                   >
@@ -313,16 +384,18 @@ export const ProntuarioManager = () => {
             }}
             onRowClick={view}
             emptyMessage={
-              query ? 'Nenhum prontuário corresponde à busca' : 'Nenhum prontuário cadastrado'
+              hasFilters
+                ? 'Nenhum prontuário corresponde aos filtros'
+                : 'Nenhum prontuário cadastrado'
             }
             emptyDescription={
-              query
-                ? 'Limpe a busca para ver todos os prontuários.'
+              hasFilters
+                ? 'Limpe os filtros para ver todos os prontuários.'
                 : 'Adicione um prontuário para começar.'
             }
             emptyAction={
-              <Button variant="outline" onClick={query ? () => setSearch('') : () => edit(null)}>
-                {query ? 'Limpar busca' : 'Adicionar prontuário'}
+              <Button variant="outline" onClick={hasFilters ? clearFilters : () => edit(null)}>
+                {hasFilters ? 'Limpar filtros' : 'Adicionar prontuário'}
               </Button>
             }
           />
@@ -331,14 +404,13 @@ export const ProntuarioManager = () => {
       <ProntuarioDetail
         prontuarioId={selectedId}
         open={detailOpen}
+        notice={notice}
+        restoreFocus={!returnToDetail}
         onClose={() => {
           setDetailOpen(false)
           setSelectedId(null)
         }}
-        onEdit={(item) => {
-          setDetailOpen(false)
-          edit(item)
-        }}
+        onEdit={(item) => edit(item, true)}
       />
     </PageContainer>
   )

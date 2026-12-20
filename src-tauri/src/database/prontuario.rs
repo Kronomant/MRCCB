@@ -95,30 +95,50 @@ pub fn get_all_prontuarios(conn: &Connection) -> Result<Vec<Prontuario>> {
     rows.collect()
 }
 
-pub fn get_prontuarios_page(conn: &Connection, request: PageRequest) -> Result<Page<Prontuario>> {
+#[derive(Debug, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct ProntuarioFilters {
+    pub status: Option<String>,
+    pub has_pending_delivery: Option<bool>,
+}
+
+pub fn get_prontuarios_page(
+    conn: &Connection,
+    request: PageRequest,
+    filters: Option<ProntuarioFilters>,
+) -> Result<Page<Prontuario>> {
     request.validate()?;
     let search = request.search.trim().to_lowercase();
+    let filters = filters.unwrap_or_default();
     // Preserve number/ID substring search and the labels "pendente" / "em dia".
     let source = format!(
         "FROM (SELECT p.id, p.number, p.unityId, p.ministry, p.status,
          p.createdAt, p.updatedAt, {} FROM prontuarios p) filtered
-         WHERE instr(CAST(number AS TEXT), ?1) > 0 OR instr(CAST(id AS TEXT), ?1) > 0
-         OR instr(CASE WHEN hasPendingDelivery THEN 'pendente' ELSE 'em dia' END, ?1) > 0",
+         WHERE (instr(CAST(number AS TEXT), ?1) > 0 OR instr(CAST(id AS TEXT), ?1) > 0
+         OR instr(CASE WHEN hasPendingDelivery THEN 'pendente' ELSE 'em dia' END, ?1) > 0)
+         AND (?2 IS NULL OR status = ?2)
+         AND (?3 IS NULL OR hasPendingDelivery = ?3)",
         PENDING_DELIVERY_SUBQUERY,
     );
     let total = conn.query_row(
         &format!("SELECT COUNT(*) {}", source),
-        params![search],
+        params![search, filters.status, filters.has_pending_delivery],
         |row| row.get(0),
     )?;
     let page = request.resolve_page(total);
     let mut stmt = conn.prepare(&format!(
-        "SELECT * {} ORDER BY number ASC, id ASC LIMIT ?2 OFFSET ?3",
+        "SELECT * {} ORDER BY number ASC, id ASC LIMIT ?4 OFFSET ?5",
         source,
     ))?;
     let items = stmt
         .query_map(
-            params![search, request.page_size, (page - 1) * request.page_size],
+            params![
+                search,
+                filters.status,
+                filters.has_pending_delivery,
+                request.page_size,
+                (page - 1) * request.page_size,
+            ],
             map_row,
         )?
         .collect::<Result<Vec<_>>>()?;

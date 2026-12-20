@@ -39,6 +39,17 @@ export async function deleteProntuario(id: number): Promise<boolean> {
   return await invoke<boolean>('prontuario_delete', { id })
 }
 
-export async function getProntuariosPage(request: PageRequest): Promise<Page<Prontuario>> {
-  return await invoke<Page<Prontuario>>('prontuario_get_page', { request })
+export interface ProntuarioFilters {
+  status?: 'active' | 'inactive'
+  hasPendingDelivery?: boolean
+}
+
+export async function getProntuariosPage(
+  request: PageRequest,
+  filters?: ProntuarioFilters
+): Promise<Page<Prontuario>> {
+  return await invoke<Page<Prontuario>>('prontuario_get_page', {
+    request,
+    filters: filters ?? null
+  })
 }

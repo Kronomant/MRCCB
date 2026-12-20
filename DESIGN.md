@@ -1,6 +1,6 @@
 ---
-name: "Gestão da Obra da Piedade"
-description: "Sistema observado na aplicação Chakra UI, com extensão para relatórios anuais."
+name: Gestão da Obra da Piedade
+description: Sistema observado nos componentes compartilhados, no relatório anual e na consulta e edição de prontuários.
 colors:
   canvas-light: "#ffffff"
   canvas-dark: "#1b1b1f"
@@ -9,7 +9,7 @@ colors:
   muted-light: "#f2f2f2"
   muted-dark: "#282828"
   ink-light: "#222222"
-  ink-dark: "rgba(255, 255, 255, 0.87)"
+  ink-dark: rgba(255, 255, 255, 0.87)
   report-blue-light: "#2463a6"
   report-blue-dark: "#7ab8f5"
   comparison-light: "#6e7785"
@@ -24,205 +24,214 @@ colors:
   selection-dark: "#14204a"
   selection-ink-light: "#173da6"
   focus-blue: "#3b82f6"
+  action-blue: "#2563eb"
+  text-muted-light: rgba(60, 60, 67, 0.78)
+  text-muted-dark: rgba(235, 235, 245, 0.6)
 typography:
   page-title:
-    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"'
-    fontSize: "1.25rem"
+    fontFamily: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"
+    fontSize: 1.25rem
     fontWeight: 600
     lineHeight: 1.375
   section-title:
-    fontSize: "1rem"
+    fontSize: 1rem
     fontWeight: 600
     lineHeight: 1.4
   metric:
-    fontSize: "1.75rem"
+    fontSize: 1.75rem
     fontWeight: 600
     lineHeight: 1.35
-    letterSpacing: "-0.025em"
+    letterSpacing: -0.025em
   metric-narrow:
-    fontSize: "1.5rem"
+    fontSize: 1.5rem
     fontWeight: 600
     lineHeight: 1.35
-    letterSpacing: "-0.025em"
+    letterSpacing: -0.025em
   body:
-    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif'
-    fontSize: "0.875rem"
+    fontFamily: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif
+    fontSize: 0.875rem
     lineHeight: 1.6
   filter-label:
-    fontSize: "0.8125rem"
+    fontSize: 0.8125rem
     fontWeight: 500
   note:
-    fontSize: "0.75rem"
+    fontSize: 0.75rem
 rounded:
-  md: "0.375rem"
-  lg: "0.5rem"
-  xl: "0.75rem"
-  dashboard-filter: "10px"
+  md: 0.375rem
+  lg: 0.5rem
+  xl: 0.75rem
+  dashboard-filter: 10px
+  sm: 0.25rem
 spacing:
-  "1": "0.25rem"
-  "2": "0.5rem"
-  "3": "0.75rem"
-  "4": "1rem"
-  "5": "1.25rem"
-  "6": "1.5rem"
-  "7": "1.75rem"
-  "8": "2rem"
+  "1": 0.25rem
+  "2": 0.5rem
+  "3": 0.75rem
+  "4": 1rem
+  "5": 1.25rem
+  "6": 1.5rem
+  "7": 1.75rem
+  "8": 2rem
 components:
   button-outline:
     typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "2.25rem"
+    height: 2.25rem
   button-ghost:
     typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "2.25rem"
+    height: 2.25rem
   button-solid:
     typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "2.25rem"
+    height: 2.25rem
+    backgroundColor: "{colors.action-blue}"
+    textColor: "{colors.canvas-light}"
   report-select:
     backgroundColor: "{colors.canvas-light}"
     textColor: "{colors.ink-light}"
     rounded: "{rounded.md}"
-    height: "40px"
-    padding: "0 0.625rem"
+    height: 40px
+    padding: 0 0.625rem
   report-search:
     rounded: "{rounded.md}"
-    height: "40px"
-    padding: "0 0.625rem 0 2rem"
+    height: 40px
+    padding: 0 0.625rem 0 2rem
   navigation-selected:
     backgroundColor: "{colors.selection-light}"
     textColor: "{colors.selection-ink-light}"
     rounded: "{rounded.md}"
-    padding: "0.5rem"
+    padding: 0.5rem
   chart-panel:
     rounded: "{rounded.xl}"
-    padding: "1.25rem"
+    padding: 1.25rem
   annual-metric:
     typography: "{typography.metric}"
   report-table:
     rounded: "{rounded.lg}"
+  form-input:
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    height: 2.25rem
+    padding: 0 0.625rem
+  native-select:
+    typography: "{typography.body}"
+    rounded: "{rounded.sm}"
+    height: 2.25rem
+    padding: 0 2rem 0 0.625rem
+  status-badge:
+    typography: "{typography.note}"
+    rounded: "{rounded.sm}"
+    padding: 0 0.375rem
+  record-dialog:
+    rounded: "{rounded.md}"
+  editing-panel:
+    rounded: "{rounded.md}"
+    width: 400px
 ---
 
 # Design System: Gestão da Obra da Piedade
 
 ## Overview
 
-**Creative North Star:** Não estabelecido. Este registro descreve o sistema existente, sem atribuir uma metáfora ou preferência estética nova ao usuário.
+**Creative North Star:** Descrição objetiva do sistema existente, sem metáfora, conforme escolha do usuário em 14/12/2026.
 
-A aplicação usa Chakra UI, tipografia sans serif e superfícies neutras com temas claro e escuro. A extensão anual mantém o cabeçalho, os controles compactos, a navegação lateral e a preferência de tema da aplicação. Hierarquia vem de tamanho, peso, espaçamento e bordas.
+A aplicação usa Chakra UI, tipografia sans serif, superfícies neutras e temas claro e escuro. Tamanho, peso, espaçamento e bordas estabelecem a hierarquia. Azul orienta ações e seleção; estados combinam cor e texto.
 
-O dashboard apresenta medidas em linha, composição dos gastos, gráficos e tabelas. Os componentes abaixo descrevem esse vocabulário observado; as regras específicas de relatório se aplicam à extensão anual, sem substituir as receitas Chakra nas demais páginas.
+Este registro cobre componentes compartilhados, relatório anual e padrões de consulta e edição. Regras específicas de páginas ficam nos surface briefs. Extensões de sombra, movimento, exemplos e evidências ficam em `.impeccable/design.json`.
 
 **Key Characteristics:**
 
-- Superfícies neutras em temas claro e escuro.
-- Azul para seleção e série principal; cinza para comparação.
-- Bordas completas, curvas discretas e ausência de sombra nos painéis do relatório.
-- Números tabulares, valores alinhados e controles com rótulos visíveis.
+- Superfícies neutras com pares claro/escuro.
+- Controles compactos, rótulos visíveis e estados explícitos.
+- Relatórios planos, números tabulares e valores alinhados.
+- Consulta em modal e edição em painel lateral, com ações persistentes.
 
-Evidência: `src/renderer/src/styles/_base.scss`; `shared/components/ui/theme.ts`, `PageHeader/Header.tsx`, `PageContainer/PageContainer.tsx` e `Sidebar` sob `src/renderer/src`; `pages/Dashboard/dashboard.scss`, `Dashboard.tsx`, `components/AnnualCharts.tsx` e `components/ReportTables.tsx`. Valores de receitas herdadas foram conferidos no pacote Chakra instalado. Capturas amostradas: `.impeccable/review/dashboard/final-light/1440x1000.png` e `final-dark/390x844.png`. O escopo é o shell compartilhado e o relatório anual, não uma auditoria de todas as páginas.
+Fontes de tokens: `src/renderer/src/styles/_base.scss`, `src/renderer/src/shared/components/ui/theme.ts`, `src/renderer/src/pages/Dashboard/dashboard.scss`, `src/renderer/src/pages/Dashboard/components/AnnualCharts.tsx` e `node_modules/@chakra-ui/react/dist/cjs/theme/tokens/colors.cjs`. Valores herdados correspondem ao pacote instalado. A documentação não altera a interface nem substitui uma auditoria de todas as páginas.
 
 ## Colors
 
-A paleta combina fundos acromáticos com azul de seleção e dados; o âmbar identifica estados de atenção, incluindo devoluções pendentes, avisos de dados e erros recuperáveis.
+A paleta combina fundos acromáticos, azul de ação e cores semânticas.
 
 ### Primary
 
-- **Azul do relatório:** `report-blue-light` e `report-blue-dark` são os valores de `--dashboard-accent`, usados na série principal, no checkbox e nos ícones de extremos.
-- **Azul de seleção:** `selection-light` e `selection-dark` resolvem `blue.subtle` do Chakra na navegação; `selection-ink-light` resolve `blue.fg` no tema claro. Na seleção escura, o texto é branco e o ícone usa `#e2e8f0`.
-- **Azul de foco:** `focus-blue` resolve `blue.focusRing`; seleção de texto usa `blue.subtle` e `blue.fg`. O azul primitivo `--blue-500` de `_base.scss` é uma escala distinta e não substitui o azul do gráfico.
+- **Ação:** `action-blue` resolve `blue.solid`; não é o azul do relatório nem o primitivo CSS `--blue-500`.
+- **Relatório:** o par `report-blue` resolve `--dashboard-accent`, usado na série selecionada, no checkbox e nos extremos.
+- **Seleção e foco:** `selection-light` / `selection-dark` resolvem `blue.subtle`; `selection-ink-light` resolve `blue.fg` no claro. A navegação selecionada escura conserva texto branco e ícone claro. `focus-blue` resolve `blue.focusRing`.
 
 ### Neutral
 
-- **Canvas:** `canvas-light` / `canvas-dark`, por `--color-background`, alimentam `bg` e `bg.panel`.
-- **Superfície suave:** `soft-light` / `soft-dark`, por `--color-background-soft`, compõem filtros, cabeçalhos e rodapés de tabela, estados vazios e hover de linhas.
-- **Superfície rebaixada:** `muted-light` / `muted-dark`, por `--color-background-mute`, compõem a barra lateral.
-- **Texto e apoio:** `ink-light` / `ink-dark` são o texto global. O relatório usa seus próprios `report-muted-light` / `report-muted-dark`; fora dele, `fg.muted` mantém `rgba(60, 60, 67, 0.78)` no claro e `rgba(235, 235, 245, 0.6)` no escuro.
-- **Bordas do relatório:** `report-border-light` / `report-border-dark` não substituem o token `border` herdado pelo Chakra.
-- **Comparação:** `comparison-light` / `comparison-dark` identificam a segunda série. O traço da linha usa segmentos `[6, 5]`; barras distinguem anos pela cor e legenda.
+Os pares `canvas`, `soft` e `muted` alimentam `bg`, `bg.subtle` e `bg.muted`; `bg.panel` é alias do canvas. `ink` alimenta `fg` e `text-muted` alimenta `fg.muted`. O relatório usa seus próprios pares `report-border` e `report-muted`. O par `comparison` identifica o segundo ano.
 
 ### Semantic
 
-- **Atenção e aviso:** `warning-light` / `warning-dark` destacam devoluções pendentes quando positivas, as células correspondentes, avisos de qualidade dos dados e ícones de erro recuperável.
-
-### Named Rules
+O par `warning` pertence ao relatório. Componentes Chakra usam verde para ativo, entregue e sucesso; cinza para inativo; laranja para pendente; azul para devolvido; vermelho para erro. A situação também aparece escrita.
 
 **The Paired Theme Rule.** Aplicar os pares claro/escuro pelo modo vigente, mantendo o papel de cada cor em ambos os temas.
 
-**The Series Identity Rule.** Usar azul para o ano selecionado e cinza para o ano comparado; manter o tracejado da comparação no gráfico de linhas.
+**The Series Identity Rule.** Usar azul para o ano selecionado e cinza para comparação; manter o tracejado da comparação no gráfico de linhas.
+
+Tokens de componentes com cores explícitas representam o tema claro; no escuro, aplicar o par correspondente ou o alias semântico vigente.
 
 ## Typography
 
-**Display / Body Fonts:** Inter com os fallbacks sans serif registrados no frontmatter. Não há uma família display separada. O corpo global declara a sequência mais ampla em `_base.scss`; headings e componentes Chakra usam a sequência da biblioteca. A presença efetiva de Inter depende da fonte disponível no ambiente.
+O corpo global declara Inter com fallbacks de sistema; sua presença depende do ambiente. Componentes Chakra e Chart.js conservam suas famílias configuradas. Não há fonte display separada.
 
-### Hierarchy
+- **Página/modal:** 1.25rem, peso 600; o cabeçalho compartilhado usa entrelinha short.
+- **Seção:** relatório com 1rem, peso 600 e entrelinha 1.4; seções compactas com 0.875rem e peso 600.
+- **Medida anual:** `metric`, reduzida a `metric-narrow` até 767px.
+- **Corpo/controles:** 0.875rem; entrelinha global 1.6, preservando as receitas dos controles.
+- **Rótulo/nota:** filtros de relatório usam `filter-label`; formulários usam 0.875rem; metadados usam `note`. Gráficos usam legendas de 12px e meses de 11px.
 
-- **Page title:** `page-title`, para o h1 compartilhado; `Heading size="xl"` com peso semibold e entrelinha short.
-- **Section title:** `section-title`, para os h2 do relatório. Os h3 usam o corpo compacto com peso 600.
-- **Metric:** `metric`, reduzido a `metric-narrow` até 767px; valores anuais sem caixa decorativa individual.
-- **Body:** `body`, para o relatório; os controles Chakra em tamanho sm mantêm a entrelinha herdada de sua receita, de 1.25rem.
-- **Filter label / table body:** 0.8125rem; rótulos de filtros com peso 500. Subtítulos de seção e período usam esse tamanho com texto de apoio.
-- **Note:** `note`, para notas, composição, comparação e cabeçalhos de tabela.
-- **Chart text:** legendas de 12px e rótulos mensais de 11px. Chart.js mantém sua família padrão; não recebe uma fonte explícita do dashboard.
-
-**The Numeric Alignment Rule.** Manter `font-variant-numeric: tabular-nums` no relatório e alinhar as colunas numéricas à direita.
+**The Numeric Alignment Rule.** Manter `font-variant-numeric: tabular-nums` nos relatórios e históricos e alinhar as colunas numéricas à direita.
 
 ## Layout
 
-O `PageContainer` ocupa a área disponível, permite rolagem vertical e oculta overflow horizontal da página. O relatório centraliza conteúdo com largura máxima de 1600px. Usa padding de 1rem na base e 1.5rem a partir de `md` do Chakra (48rem). O cabeçalho permite quebra de linha, com gap de 0.75rem.
+O shell ocupa a janela e controla a rolagem internamente. A barra lateral mede 216px expandida ou 72px recolhida. O container compartilhado usa padding de 1rem, largura disponível e `min-width: 0`; páginas operacionais fixas deixam a rolagem para tabela e formulário.
 
-A barra lateral mede 216px expandida ou 72px recolhida; o estado de recolhimento é persistido. Itens têm altura mínima de 40px, padding de 0.5rem e intervalos de 0.5rem. Ela preserva os logotipos existentes por tema.
+O relatório limita o conteúdo a 1600px. Filtros usam colunas 0.7fr/0.7fr/1.6fr. Gráficos passam de duas para uma coluna até 1199px. Até 767px, filtros e gastos usam duas colunas, a casa ocupa a linha e medidas anuais ficam empilhadas. O canvas mede 260px, reduzido a 240px na faixa estreita.
 
-Os filtros usam três colunas proporcionais de 0.7fr, 0.7fr e 1.6fr, com gap e padding de 1rem. As três medidas usam colunas de 1fr, 1.3fr e 1fr e gap de 1.5rem. Os quatro componentes de gastos formam uma grade com gap de 1rem. O relatório combina passos de 0.25rem, com alguns ajustes de 0.375rem, 0.625rem e 0.875rem nos controles e textos.
+O workspace reserva 416px para um painel de edição de 400px quando o container tem pelo menos 780px. Abaixo disso, o painel sobrepõe a lista, que fica inerte. Fontes: `src/renderer/src/styles/main.scss` e `src/renderer/src/shared/components/OperationWorkspace.tsx`.
 
-Os gráficos usam duas colunas com gap de 1.25rem. Até 1199px, passam a uma coluna e a composição dos gastos coloca o título acima da grade. Até 767px, os filtros usam duas colunas e a casa ocupa toda a linha; medidas ficam empilhadas, com rótulo e valor em lados opostos; gastos usam duas colunas e extremos usam uma coluna. O canvas mede 260px de altura, ou 240px no intervalo estreito.
+O modal tem largura máxima de 1080px, altura limitada à viewport dinâmica, corpo rolável e ações persistentes. Cadastro: uma coluna, depois duas em `sm`; resumo: duas, depois três. A tabela mantém rolagem horizontal interna. Fonte: `src/renderer/src/pages/TreatmentManager/ProntuarioDetail.tsx`.
 
-Tabelas preservam as colunas numéricas e rolam horizontalmente dentro de sua própria região focalizável. A primeira coluna permite quebra de texto entre 160px e 280px; células usam padding de 0.75rem por 0.875rem.
+A escala principal avança em 0.25rem. Breakpoints Chakra são mínimos: `sm` 480px, `md` 768px, `lg` 1024px, `xl` 1280px, `2xl` 1536px. Não confundir esses mínimos com os máximos do relatório ou o container de 780px. Ponteiros de toque elevam controles a pelo menos 44px; até 767px, inputs e selects usam fonte de 16px.
 
 ## Elevation & Depth
 
-O relatório é plano: painéis e tabelas usam bordas de 1px e diferenças de tom, sem sombras. A seleção da navegação é uma superfície azul suave.
+Relatório e painel de edição usam bordas e variação de superfície, sem sombra estrutural. Modais conservam a sombra `lg` do Chakra, documentada no sidecar. **Shadow Vocabulary:** no claro, `0px 8px 16px rgba(24,24,27,0.1), 0px 0px 1px rgba(24,24,27,0.3)`; no escuro, `0px 8px 16px rgba(0,0,0,0.64), 0px 0px 1px inset rgba(212,212,216,0.3)`. Fonte: `node_modules/@chakra-ui/react/dist/cjs/theme/semantic-tokens/shadows.cjs`.
 
-**Shadow Vocabulary:** nenhum `box-shadow` estrutural nos filtros, gráficos, medidas ou tabelas amostrados. O outline de foco global tem 2px e offset de 2px; é indicação de interação, não elevação. Componentes sobrepostos fora do escopo continuam usando as receitas Chakra existentes.
+Navegação recolhe em 160ms; itens transitam cor/fundo em 200ms. O chevron mensal gira em 160ms ease-out. Gráficos anuais não têm animação de entrada. O modal usa `motionPreset="none"` e oculta o backdrop fechado. Reduced motion reduz durações globais a 0.01ms e remove a transição do chevron.
 
 ## Shapes
 
-Controles e navegação usam `md`; tabelas e avisos usam `lg`; gráficos usam `xl`. A barra de filtros usa sua medida específica de 10px. Não converter todas essas formas em um único raio.
-
-Os gráficos usam pontos de raio 3px, chegando a 5px no hover; barras têm raio de 3px e largura máxima de 26px. Ícones são SVG das bibliotecas já usadas, com rótulos acessíveis em ações sem texto.
+Controles compartilhados, navegação e edição usam `md`; tabelas e avisos do relatório usam `lg`; gráficos usam `xl`; filtros do relatório mantêm 10px. O modal herda `l3` (`md`); badges e selects nativos herdam `l2` (`sm`, 4px). Bordas estruturais têm 1px. Ícones usam as bibliotecas SVG existentes; ações sem texto recebem nome acessível.
 
 ## Components
 
-**Buttons — compactos e familiares.** As receitas compartilhadas usam tamanho sm, texto de 0.875rem, raio `md`, altura de 2.25rem. O padding segue a receita Chakra resultante, combinando base e variantes. Atualizar usa ghost; exportar usa outline; tentar novamente usa solid. Hover, foco e disabled são herdados do Chakra: ghost/outline ganham a superfície sutil da paleta; solid reduz a opacidade de seu fundo; disabled usa opacidade 0.5 e cursor de bloqueio. O dashboard não acrescenta outro tratamento de active.
+**Botões — compactos.** sm, 36px de altura, fonte de 14px, raio `md` e padding horizontal herdado de 14px. Solid usa a cor sólida da paleta; outline usa borda; ghost remove fundo. Hover de outline/ghost usa superfície sutil; solid usa 90% da cor. Disabled e carregamento conservam a receita Chakra.
 
-**Inputs and selects — nativos e rotulados.** O relatório usa select HTML e campo de busca de 40px, borda de 1px, raio `md` e padding horizontal de 0.625rem. A busca reserva 2rem à esquerda para o ícone. Hover usa a cor de texto de apoio na borda; foco segue o outline global azul. Não há estado de validação próprio desses filtros. As receitas de input/select Chakra nas outras páginas permanecem distintas.
+**Campos — rótulos próximos.** O input compartilhado usa sm de 36px e raio `md`; validação aparece abaixo com `role="alert"`. Selects herdam suas receitas. Filtros HTML do relatório têm 40px e padding horizontal de 0.625rem; a busca reserva 2rem para o ícone. Fonte: `src/renderer/src/shared/components/Input/Input.tsx`.
 
-**Navigation — uma seleção contínua.** Cada item combina ícone e texto de 0.875rem; no modo recolhido o texto fica oculto e tooltip preserva o nome. A seleção usa azul suave, sem sombra. O código não declara um novo estado visual de hover ou active para o item; foco vem da regra global.
+**Navegação e estados — reconhecimento.** Itens usam texto de 14px, altura mínima de 40px e padding de 8px; recolhidos, preservam tooltip e aria-label. Badges escrevem a situação além da cor. Fonte: `src/renderer/src/shared/components/Sidebar/Sidebar.tsx`.
 
-**Chart panels — recipientes de leitura.** Borda completa, raio `xl` e padding de 1.25rem, reduzido para 1rem por 0.75rem até 767px. Cabeçalho contém título, descrição e botão de download quadrado de 36px com raio `md`. Esse botão usa fundo muted no hover e soft no active. Gráficos não têm animação de entrada; a interação consulta o mesmo índice sem exigir interseção direta.
+**Tabelas e relatório — conferência.** A tabela compartilhada usa linhas de 44px, cabeçalho fixo, hover sutil, skeleton, vazio explicativo e erro com nova tentativa; paginação fica fora da rolagem. Gráficos usam borda, raio `xl` e padding de 1.25rem, reduzido na faixa estreita. Medidas anuais ficam em fluxo e valores tabulares alinham à direita. Fonte: `src/renderer/src/shared/components/Table/BaseTable.tsx`.
 
-**Annual measures — valores em fluxo.** Rótulo, número semibold, nota e comparação opcional ficam sobre o canvas, com separador inferior no grupo. Composição dos gastos reutiliza rótulos menores e valores de 1rem semibold. Não há hover, active ou aparência de botão nas medidas.
-
-**Tables and monthly disclosure — conferência detalhada.** Cabeçalho e total usam superfície soft; linhas de corpo recebem soft no hover. Comparações aparecem em linhas menores de texto de apoio. O detalhe mensal usa details/summary nativo, borda superior e chevron que gira 180 graus em 160ms ease-out; a transição é removida com reduced motion.
-
-**States — texto junto à tarefa.** Carregamento usa os Skeleton existentes; estado vazio usa painel soft com borda; erro oferece nova tentativa e texto explicativo. Atualizar e exportar seguem as condições disabled do código. O âmbar mantém o papel semântico de atenção nos avisos de dados e nos ícones de erro.
+**Consulta e edição — ações persistentes.** O modal apresenta cadastro, resumo e histórico; o rodapé oferece fechar/editar. O formulário lateral tem cabeçalho, corpo rolável e rodapé de salvar/cancelar. Preserva valores no erro, protege alterações, bloqueia envio concorrente e restaura foco. Fonte: `src/renderer/src/shared/components/DrawerForm/DrawerForm.tsx`.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** preservar o par claro/escuro e os aliases de superfície de cada tema.
-- **Do** manter números tabulares e alinhamento à direita nas colunas numéricas.
-- **Do** usar 40px nos filtros nativos e outline de foco de 2px com offset de 2px.
-- **Do** preservar a comparação cinza com tracejado [6, 5] no gráfico de linhas.
-- **Do** manter a rolagem horizontal dentro da tabela e os rótulos visíveis dos filtros.
+- **Do** preservar pares claro/escuro e aliases semânticos.
+- **Do** manter números tabulares e valores alinhados à direita.
+- **Do** preservar rótulos, nomes acessíveis e foco de 2px com offset de 2px.
+- **Do** manter rolagem interna e ações persistentes em consultas e edição.
+- **Do** distinguir carregamento, vazio, erro e sucesso sem apagar dados preenchidos.
 
 ### Don't:
 
-- **Don't** substituir o azul do relatório pelo primitivo --blue-500 da escala global.
+- **Don't** substituir a paleta do relatório pelo primitivo CSS `--blue-500` ou pela cor dos botões.
 - **Don't** acrescentar sombra estrutural aos painéis planos do relatório.
 - **Don't** adicionar animação de entrada aos gráficos anuais.
-- **Don't** uniformizar os raios md, lg, xl e 10px dos componentes existentes.
-
-Defeitos ou drift não canonizados nem reparados: nenhum identificado nesta amostragem documental. O escopo não substitui a revisão funcional e visual das demais páginas.
+- **Don't** uniformizar os raios `md`, `lg`, `xl` e 10px existentes.
+- **Don't** depender somente de cor ou ícone para comunicar uma situação.

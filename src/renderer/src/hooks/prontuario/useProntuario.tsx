@@ -1,19 +1,20 @@
 // src/renderer/src/hooks/prontuario/useProntuario.tsx
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { 
-  getProntuarioById, 
-  updateProntuario, 
-  deleteProntuario 
+import {
+  getProntuarioById,
+  updateProntuario,
+  deleteProntuario
 } from '../../services/prontuarioService'
 import { UpdateProntuario } from '../../schemas/prontuarioSchema'
 
-export const useProntuario = (id: number) => {
+export const useProntuario = (id: number, enabled = true) => {
   const queryClient = useQueryClient()
 
   const prontuario = useQuery<Prontuario | undefined>({
     queryKey: ['prontuario', id],
     queryFn: () => getProntuarioById(id),
-    enabled: !!id
+    staleTime: 0,
+    enabled: enabled && !!id
   })
 
   const updateProntuarioMutation = useMutation({

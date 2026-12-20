@@ -88,8 +88,15 @@ export const useProntuarios = (options?: { fetchAll?: boolean; fetchActive?: boo
 
   const updateProntuarioMutation = useMutation({
     mutationFn: (data: UpdateProntuario) => updateProntuario(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['prontuarios'] })
+    onSuccess: async (updated) => {
+      queryClient.setQueryData<Prontuario>(['prontuario', updated.id], (previous) => ({
+        ...previous,
+        ...updated
+      }))
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['prontuarios'] }),
+        queryClient.invalidateQueries({ queryKey: ['prontuario'] })
+      ])
     },
     onError: (error) => {
       console.error('Erro ao atualizar prontuário:', error)

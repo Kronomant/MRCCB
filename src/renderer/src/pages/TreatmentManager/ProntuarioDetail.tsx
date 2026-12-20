@@ -3,11 +3,8 @@ import {
   Flex,
   Stack,
   Text,
-  Tag,
   Button,
-  Card,
   Badge,
-  Separator,
   Table,
   DialogRoot,
   DialogContent,
@@ -21,447 +18,337 @@ import {
   Portal,
   SimpleGrid
 } from '@chakra-ui/react'
-import {
-  FiCalendar,
-  FiPackage,
-  FiAlertTriangle,
-  FiCheck,
-  FiRepeat,
-  FiUser,
-  FiMapPin,
-  FiClock,
-  FiArchive,
-  FiActivity
-} from 'react-icons/fi'
-import { useState, useEffect } from 'react'
+import { FiEdit, FiX } from 'react-icons/fi'
 import { useProntuario } from '../../hooks/prontuario'
 import { useUnities } from '../../hooks/unity'
-import { invoke } from '@tauri-apps/api/core'
+import { useProntuarioHistory } from '../../hooks/prontuario/useProntuarioHistory'
+import { getDeliveryStatus, summarizeHistory } from './prontuarioHistory'
 
 interface ProntuarioDetailProps {
   prontuarioId: number | null
   open: boolean
   onClose: () => void
   onEdit: (prontuario: Prontuario) => void
+  notice?: string | null
+  restoreFocus?: boolean
 }
 
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'UTC'
-  })
+const formatDate = (value: string, withTime = false) => {
+  if (!value || Number.isNaN(new Date(value).getTime())) return 'Não informada'
+  return withTime
+    ? new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+    : new Date(value).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
 }
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const deliveryLabels = { pendente: 'Pendente', entregue: 'Entregue', devolvido: 'Devolvido' }
+const deliveryColors = { pendente: 'orange', entregue: 'green', devolvido: 'blue' }
 
-const formatDateTime = (dateString: string) => {
-  return new Date(dateString).toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-  }).format(value)
-}
-
-const getStatusInfo = (status: string) => {
-  switch (status) {
-    case 'active':
-    case 'ativo':
-      return { label: 'Ativo', color: 'green', icon: <FiCheck /> }
-    case 'inactive':
-    case 'inativo':
-      return { label: 'Inativo', color: 'gray', icon: <FiClock /> }
-    case 'arquivado':
-      return { label: 'Arquivado', color: 'orange', icon: <FiArchive /> }
-    default:
-      return { label: 'Desconhecido', color: 'gray', icon: <FiActivity /> }
-  }
-}
-
-const InfoItem: React.FC<{
-  icon: React.ReactNode
-  label: string
-  value: string | number
-  highlight?: boolean
-}> = ({ icon, label, value, highlight = false }) => (
-  <Flex
-    align="center"
-    gap={3}
-    p={2.5}
-    bg={highlight ? { base: 'blue.50', _dark: 'blue.950' } : 'bg.subtle'}
-    borderRadius="md"
-  >
-    <Box color={highlight ? { base: 'blue.600', _dark: 'blue.300' } : { base: 'gray.500', _dark: 'gray.400' }}>
-      {icon}
-    </Box>
-    <Box flex={1}>
-      <Text fontSize="xs" color="fg.muted">
-        {label}
-      </Text>
-      <Text
-        fontSize="sm"
-        fontWeight="semibold"
-        color={highlight ? { base: 'blue.800', _dark: 'blue.200' } : 'fg'}
-      >
-        {value}
-      </Text>
-    </Box>
-  </Flex>
+const Datum = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <Box minW={0}>
+    <Text as="dt" fontSize="xs" color="fg.muted" mb={1}>
+      {label}
+    </Text>
+    <Text as="dd" fontSize="sm" fontWeight="medium" overflowWrap="anywhere">
+      {children}
+    </Text>
+  </Box>
 )
 
-export const ProntuarioDetail: React.FC<ProntuarioDetailProps> = ({
+export const ProntuarioDetail = ({
   prontuarioId,
   open,
   onClose,
-  onEdit
-}) => {
-  const resolvedId = prontuarioId ?? 0
-  const {
-    prontuario: { data: prontuario },
-    isLoading
-  } = useProntuario(resolvedId)
+  onEdit,
+  notice,
+  restoreFocus = true
+}: ProntuarioDetailProps) => {
+  const { prontuario } = useProntuario(prontuarioId ?? 0, open)
+  const history = useProntuarioHistory(prontuarioId ?? 0, open)
   const { unities } = useUnities()
-  const [atendimentos, setAtendimentos] = useState<Atendimento[]>([])
-  const [deliveries, setDeliveries] = useState<ProntuarioDeliveryData[]>([])
-  const [loadingAtendimentos, setLoadingAtendimentos] = useState(true)
-
-  useEffect(() => {
-    const fetchAtendimentos = async () => {
-      try {
-        setLoadingAtendimentos(true)
-        const atendimentosData = await invoke<Atendimento[]>('atendimento_get_by_prontuario', { prontuarioId: resolvedId })
-        setAtendimentos(atendimentosData ?? [])
-
-        const deliveryData = await invoke<ProntuarioDeliveryData[]>('delivery_get_by_prontuario', { prontuarioId: resolvedId })
-        setDeliveries(deliveryData ?? [])
-      } catch (error) {
-        console.error('Erro ao buscar dados do prontuário:', error)
-        setAtendimentos([])
-        setDeliveries([])
-      } finally {
-        setLoadingAtendimentos(false)
-      }
-    }
-
-    if (resolvedId && open) {
-      fetchAtendimentos()
-    }
-  }, [resolvedId, open])
-
-  const getDeliveryStatus = (reunionId: number, atendimentoDevolvido?: boolean) => {
-    if (atendimentoDevolvido) return 'devolvido'
-    const delivery = deliveries.find((d) => d.reunionId === reunionId)
-    return delivery?.status || 'pendente'
-  }
-
-  const statusInfo = prontuario ? getStatusInfo(prontuario.status) : null
-  const totalAtendimentos = atendimentos.length
-  const atendimentosPendentes = atendimentos.filter((a) => {
-    const status = getDeliveryStatus(a.reunionId, a.devolvido)
-    return status !== 'entregue' && status !== 'devolvido'
-  }).length
-
-  const valorTotalRecebido = atendimentos.reduce((total, a) => total + (a.value || 0) + (a.cardValue ?? 0), 0)
+  const record = prontuario.data
+  const atendimentos = [...(history.data?.atendimentos ?? [])].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.id - a.id
+  )
+  const deliveries = history.data?.deliveries ?? []
+  const summary = summarizeHistory(atendimentos, deliveries)
 
   return (
-    <DialogRoot open={open} onOpenChange={(e) => !e.open && onClose()} size="lg" placement="center">
-      <DialogBackdrop />
+    <DialogRoot
+      open={open}
+      onOpenChange={(event) => !event.open && onClose()}
+      size="xl"
+      placement="center"
+      scrollBehavior="inside"
+      restoreFocus={restoreFocus}
+      motionPreset="none"
+      unmountOnExit
+    >
       <Portal>
-        <DialogPositioner>
+        <DialogBackdrop _closed={{ display: 'none' }} />
+        <DialogPositioner padding={{ base: 2, md: 6 }}>
           <DialogContent
-            maxH="90vh"
-            overflowY="auto"
+            maxW="1080px"
+            maxH="calc(100dvh - 32px)"
             bg="bg"
-            border="1px solid"
+            borderWidth="1px"
             borderColor="border"
+            overflow="hidden"
           >
-            <DialogHeader borderBottom="1px solid" borderColor="border" pb={4}>
-              <Flex justify="space-between" align="center" w="100%" pr={6}>
-                <Box>
-                  <DialogTitle fontSize="xl" fontWeight="bold" color={{ base: 'blue.600', _dark: 'blue.300' }}>
-                    {prontuario ? `Prontuário #${prontuario.number}` : 'Detalhes do Prontuário'}
-                  </DialogTitle>
-                  {prontuario && (
-                    <Text color="fg.muted" fontSize="xs">
-                      ID Interno: {prontuario.id}
-                    </Text>
-                  )}
-                </Box>
-                {prontuario && statusInfo && (
-                  <Tag.Root colorPalette={statusInfo.color} size="md">
-                    <Flex align="center" gap={1.5}>
-                      {statusInfo.icon}
-                      {statusInfo.label}
-                    </Flex>
-                  </Tag.Root>
+            <DialogHeader
+              borderBottomWidth="1px"
+              borderColor="border"
+              px={{ base: 4, md: 6 }}
+              py={4}
+              flexShrink={0}
+            >
+              <Flex align="center" justify="space-between" gap={3} pr={10} wrap="wrap">
+                <DialogTitle fontSize="xl" fontWeight="semibold">
+                  {record ? `Prontuário #${record.number}` : 'Detalhes do prontuário'}
+                </DialogTitle>
+                {record && (
+                  <Badge colorPalette={record.status === 'active' ? 'green' : 'gray'}>
+                    {record.status === 'active' ? 'Ativo' : 'Inativo'}
+                  </Badge>
                 )}
               </Flex>
-              <DialogCloseTrigger />
+              <DialogCloseTrigger asChild position="absolute" top={3} right={3}>
+                <Button variant="ghost" aria-label="Fechar detalhes do prontuário" size="sm">
+                  <FiX />
+                </Button>
+              </DialogCloseTrigger>
             </DialogHeader>
 
-            <DialogBody py={6}>
-              {isLoading ? (
-                <Flex justify="center" align="center" py={10}>
-                  <Text>Carregando prontuário...</Text>
-                </Flex>
-              ) : !prontuario ? (
-                <Box py={10} textAlign="center">
-                  <Text color="fg.muted">Selecione um prontuário válido para visualizar os detalhes.</Text>
-                </Box>
+            <DialogBody px={{ base: 4, md: 6 }} py={5} minH={0}>
+              {prontuario.isLoading ? (
+                <Text role="status" py={8} textAlign="center">
+                  Carregando prontuário...
+                </Text>
+              ) : prontuario.isError ? (
+                <Stack role="alert" align="center" py={6} gap={3}>
+                  <Text>Não foi possível carregar o prontuário.</Text>
+                  <Button
+                    variant="outline"
+                    loading={prontuario.isFetching}
+                    loadingText="Carregando..."
+                    onClick={() => void prontuario.refetch()}
+                  >
+                    Tentar novamente
+                  </Button>
+                </Stack>
+              ) : !record ? (
+                <Text py={8} color="fg.muted" textAlign="center">
+                  Prontuário não encontrado. Feche esta janela e selecione outro registro.
+                </Text>
               ) : (
                 <Stack gap={6}>
-                  {/* Grid das Informações Básicas e Resumo */}
-                  <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
-                    {/* Informações Básicas */}
-                    <Card.Root
-                      variant="subtle"
-                      size="sm"
-                      bg="bg.subtle"
-                      border="1px solid"
-                      borderColor="border"
-                    >
-                      <Card.Body>
-                        <Stack gap={3}>
-                          <Text fontWeight="bold" fontSize="sm" color={{ base: 'blue.700', _dark: 'blue.300' }}>
-                            Informações Gerais
-                          </Text>
-                          <Separator borderColor="border" />
-                          <Stack gap={2}>
-                            <InfoItem
-                              icon={<FiUser />}
-                              label="Número do Prontuário"
-                              value={prontuario.number}
-                              highlight
-                            />
-                            <InfoItem
-                              icon={<FiMapPin />}
-                              label="Unidade vinculada"
-                              value={
-                                unities.find((u) => u.id === prontuario.unityId)?.name ||
-                                `Unidade ${prontuario.unityId}`
-                              }
-                            />
-                            <InfoItem
-                              icon={prontuario.ministry ? <FiCheck /> : <FiClock />}
-                              label="Ministério"
-                              value={prontuario.ministry ? 'Sim' : 'Não'}
-                            />
-                            <InfoItem
-                              icon={<FiCalendar />}
-                              label="Data de Cadastro"
-                              value={formatDateTime(prontuario.createdAt)}
-                            />
-                            {prontuario.updatedAt && (
-                              <InfoItem
-                                icon={<FiClock />}
-                                label="Última Atualização"
-                                value={formatDateTime(prontuario.updatedAt)}
-                              />
-                            )}
-                          </Stack>
-                        </Stack>
-                      </Card.Body>
-                    </Card.Root>
-
-                    {/* Resumo de Atendimentos */}
-                    <Card.Root
-                      variant="subtle"
-                      size="sm"
-                      bg="bg.subtle"
-                      border="1px solid"
-                      borderColor="border"
-                    >
-                      <Card.Body>
-                        <Stack gap={3} h="100%">
-                          <Text fontWeight="bold" fontSize="sm" color={{ base: 'blue.700', _dark: 'blue.300' }}>
-                            Resumo financeiro / cestas
-                          </Text>
-                          <Separator borderColor="border" />
-                          <Stack gap={3} justify="center" flex={1}>
-                            <Flex
-                              justify="space-between"
-                              align="center"
-                              p={2.5}
-                              bg={{ base: 'blue.50', _dark: 'blue.950' }}
-                              borderRadius="md"
-                            >
-                              <Text
-                                fontSize="xs"
-                                color={{ base: 'blue.700', _dark: 'blue.300' }}
-                                fontWeight="medium"
-                              >
-                                Total de Atendimentos
-                              </Text>
-                              <Text
-                                fontSize="lg"
-                                fontWeight="bold"
-                                color={{ base: 'blue.800', _dark: 'blue.200' }}
-                              >
-                                {totalAtendimentos}
-                              </Text>
-                            </Flex>
-
-                            <Flex
-                              justify="space-between"
-                              align="center"
-                              p={2.5}
-                              bg={{ base: 'orange.50', _dark: 'orange.950' }}
-                              borderRadius="md"
-                            >
-                              <Text
-                                fontSize="xs"
-                                color={{ base: 'orange.700', _dark: 'orange.300' }}
-                                fontWeight="medium"
-                              >
-                                Entregas Pendentes
-                              </Text>
-                              <Text
-                                fontSize="lg"
-                                fontWeight="bold"
-                                color={{ base: 'orange.800', _dark: 'orange.200' }}
-                              >
-                                {atendimentosPendentes}
-                              </Text>
-                            </Flex>
-
-                            <Flex
-                              justify="space-between"
-                              align="center"
-                              p={2.5}
-                              bg={{ base: 'green.50', _dark: 'green.950' }}
-                              borderRadius="md"
-                            >
-                              <Text
-                                fontSize="xs"
-                                color={{ base: 'green.700', _dark: 'green.300' }}
-                                fontWeight="medium"
-                              >
-                                Valor Total Recebido
-                              </Text>
-                              <Text
-                                fontSize="lg"
-                                fontWeight="bold"
-                                color={{ base: 'green.800', _dark: 'green.200' }}
-                              >
-                                {formatCurrency(valorTotalRecebido)}
-                              </Text>
-                            </Flex>
-                          </Stack>
-                        </Stack>
-                      </Card.Body>
-                    </Card.Root>
-                  </SimpleGrid>
-
-                  {/* Histórico de Atendimentos */}
-                  <Stack gap={3}>
-                    <Text fontWeight="bold" fontSize="sm" color={{ base: 'blue.700', _dark: 'blue.300' }}>
-                      Histórico de Atendimentos
+                  {notice && (
+                    <Text role="status" fontSize="sm" color="green.fg">
+                      {notice}
                     </Text>
-                    <Separator borderColor="border" />
+                  )}
+                  <Box as="section" aria-labelledby="prontuario-cadastro-heading">
+                    <Text
+                      id="prontuario-cadastro-heading"
+                      as="h3"
+                      fontSize="sm"
+                      fontWeight="semibold"
+                      mb={3}
+                    >
+                      Dados do cadastro
+                    </Text>
+                    <SimpleGrid as="dl" columns={{ base: 1, sm: 2 }} gap={4}>
+                      <Datum label="Unidade vinculada">
+                        {unities.find((u) => u.id === record.unityId)?.name ||
+                          `Unidade ${record.unityId}`}
+                      </Datum>
+                      <Datum label="Ministério">{record.ministry ? 'Sim' : 'Não'}</Datum>
+                      <Datum label="Cadastrado em">{formatDate(record.createdAt, true)}</Datum>
+                      <Datum label="Última atualização">{formatDate(record.updatedAt, true)}</Datum>
+                    </SimpleGrid>
+                  </Box>
 
-                    {loadingAtendimentos ? (
-                      <Text py={4} textAlign="center" fontSize="sm">Carregando histórico...</Text>
-                    ) : atendimentos.length === 0 ? (
-                      <Text py={6} textAlign="center" color="fg.muted" fontStyle="italic" fontSize="sm">
-                        Nenhum atendimento registrado para este prontuário.
+                  <Box
+                    as="section"
+                    aria-labelledby="prontuario-historico-heading"
+                    borderTopWidth="1px"
+                    borderColor="border"
+                    pt={5}
+                  >
+                    <Text
+                      id="prontuario-historico-heading"
+                      as="h3"
+                      fontSize="sm"
+                      fontWeight="semibold"
+                      mb={3}
+                    >
+                      Histórico de atendimentos
+                    </Text>
+                    {history.isLoading ? (
+                      <Text role="status" fontSize="sm" py={6}>
+                        Carregando histórico e resumo...
                       </Text>
+                    ) : history.isError ? (
+                      <Stack
+                        role="alert"
+                        align="start"
+                        gap={3}
+                        bg="bg.subtle"
+                        p={4}
+                        borderRadius="md"
+                      >
+                        <Text fontSize="sm">
+                          Não foi possível carregar o histórico e o resumo. Os dados do cadastro
+                          continuam disponíveis.
+                        </Text>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          loading={history.isFetching}
+                          loadingText="Carregando..."
+                          onClick={() => void history.refetch()}
+                        >
+                          Tentar novamente
+                        </Button>
+                      </Stack>
                     ) : (
-                      <Box overflowY="auto" maxH="220px" border="1px solid" borderColor="border" borderRadius="md">
-                        <Table.Root w="100%" variant="line" size="sm">
-                          <Table.Header bg="bg.muted" position="sticky" top={0} zIndex={1}>
-                            <Table.Row>
-                              <Table.ColumnHeader fontSize="xs" color="fg.muted" whiteSpace="nowrap">Data</Table.ColumnHeader>
-                              <Table.ColumnHeader fontSize="xs" color="fg.muted" whiteSpace="nowrap">Reunião</Table.ColumnHeader>
-                              <Table.ColumnHeader fontSize="xs" color="fg.muted" whiteSpace="nowrap">Valor</Table.ColumnHeader>
-                              <Table.ColumnHeader fontSize="xs" color="fg.muted" whiteSpace="nowrap">Cestas</Table.ColumnHeader>
-                              <Table.ColumnHeader fontSize="xs" color="fg.muted" whiteSpace="nowrap">Status</Table.ColumnHeader>
-                              <Table.ColumnHeader fontSize="xs" color="fg.muted" minW="90px">Tags</Table.ColumnHeader>
-                            </Table.Row>
-                          </Table.Header>
-                          <Table.Body>
-                            {atendimentos.map((atendimento) => {
-                              const status = getDeliveryStatus(atendimento.reunionId, atendimento.devolvido)
-                              const statusColor =
-                                status === 'entregue'
-                                  ? 'green'
-                                  : status === 'devolvido'
-                                    ? 'blue'
-                                    : 'orange'
-                              const statusLabel =
-                                status === 'entregue'
-                                  ? 'Entregue'
-                                  : status === 'devolvido'
-                                    ? 'Devolvido'
-                                    : 'Pendente'
-
-                              return (
-                                <Table.Row key={atendimento.id}>
-                                  <Table.Cell fontSize="xs" whiteSpace="nowrap">
-                                    {formatDate(atendimento.date)}
-                                  </Table.Cell>
-                                  <Table.Cell fontSize="xs" whiteSpace="nowrap">#{atendimento.reunionId}</Table.Cell>
-                                  <Table.Cell fontSize="xs" whiteSpace="nowrap">
-                                    {atendimento.value || atendimento.cardValue ? formatCurrency(atendimento.value + (atendimento.cardValue ?? 0)) : '-'}
-                                  </Table.Cell>
-                                  <Table.Cell fontSize="xs">{atendimento.foodBasketQuantity || '-'}</Table.Cell>
-                                  <Table.Cell fontSize="xs" whiteSpace="nowrap">
-                                    <Badge colorPalette={statusColor} variant="solid" size="xs">
-                                      {statusLabel}
-                                    </Badge>
-                                  </Table.Cell>
-                                  <Table.Cell>
-                                    <Flex gap={1} wrap="wrap">
-                                      {atendimento.emergency && (
-                                        <Badge colorPalette="red" size="xs">
-                                          <FiAlertTriangle size={8} />
-                                        </Badge>
-                                      )}
-                                      {atendimento.aprovedValue && (
-                                        <Badge colorPalette="green" size="xs">
-                                          <FiCheck size={8} />
-                                        </Badge>
-                                      )}
-                                      {atendimento.repeat && (
-                                        <Badge colorPalette="orange" size="xs">
-                                          <FiRepeat size={8} />
-                                        </Badge>
-                                      )}
-                                      {atendimento.onlyClothes && (
-                                        <Badge colorPalette="purple" size="xs">
-                                          <FiPackage size={8} />
-                                        </Badge>
-                                      )}
-                                    </Flex>
-                                  </Table.Cell>
+                      <Stack gap={4}>
+                        <SimpleGrid
+                          as="dl"
+                          columns={{ base: 2, sm: 3 }}
+                          gap={4}
+                          bg="bg.subtle"
+                          p={4}
+                          borderRadius="md"
+                          fontVariantNumeric="tabular-nums"
+                        >
+                          <Datum label="Atendimentos">{atendimentos.length}</Datum>
+                          <Datum label="Entregas pendentes">
+                            <Box as="span" color={summary.pending > 0 ? 'orange.fg' : 'fg'}>
+                              {summary.pending}
+                            </Box>
+                          </Datum>
+                          <Datum label="Cestas">{summary.baskets}</Datum>
+                          <Datum label="Espécie">{currency.format(summary.cash)}</Datum>
+                          <Datum label="Cartão">{currency.format(summary.card)}</Datum>
+                          <Datum label="Roupas">{currency.format(summary.clothes)}</Datum>
+                        </SimpleGrid>
+                        <Text fontSize="sm" color="fg.muted">
+                          Total em espécie e cartão:{' '}
+                          <Box
+                            as="span"
+                            fontWeight="semibold"
+                            color="fg"
+                            fontVariantNumeric="tabular-nums"
+                          >
+                            {currency.format(summary.cash + summary.card)}
+                          </Box>
+                        </Text>
+                        {atendimentos.length === 0 ? (
+                          <Text fontSize="sm" py={5} textAlign="center" color="fg.muted">
+                            Nenhum atendimento registrado para este prontuário.
+                          </Text>
+                        ) : (
+                          <Box
+                            overflowX="auto"
+                            borderWidth="1px"
+                            borderColor="border"
+                            borderRadius="md"
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Histórico de atendimentos, tabela com rolagem horizontal"
+                            _focusVisible={{
+                              outline: '2px solid',
+                              outlineColor: 'blue.focusRing',
+                              outlineOffset: '2px'
+                            }}
+                          >
+                            <Table.Root
+                              size="sm"
+                              variant="line"
+                              minW="940px"
+                              fontVariantNumeric="tabular-nums"
+                            >
+                              <Table.Header bg="bg.subtle">
+                                <Table.Row>
+                                  <Table.ColumnHeader>Data</Table.ColumnHeader>
+                                  <Table.ColumnHeader>Reunião</Table.ColumnHeader>
+                                  <Table.ColumnHeader textAlign="end">Espécie</Table.ColumnHeader>
+                                  <Table.ColumnHeader textAlign="end">Cartão</Table.ColumnHeader>
+                                  <Table.ColumnHeader textAlign="end">Roupas</Table.ColumnHeader>
+                                  <Table.ColumnHeader textAlign="end">Cestas</Table.ColumnHeader>
+                                  <Table.ColumnHeader>Entrega</Table.ColumnHeader>
+                                  <Table.ColumnHeader>Observações</Table.ColumnHeader>
                                 </Table.Row>
-                              )
-                            })}
-                          </Table.Body>
-                        </Table.Root>
-                      </Box>
+                              </Table.Header>
+                              <Table.Body>
+                                {atendimentos.map((atendimento) => {
+                                  const status = getDeliveryStatus(atendimento, deliveries)
+                                  const notes = [
+                                    atendimento.emergency && 'Emergencial',
+                                    atendimento.aprovedValue && 'Valor aprovado',
+                                    atendimento.repeat && 'Reincidente',
+                                    atendimento.onlyClothes && 'Somente roupas',
+                                    atendimento.representacao && 'Representação',
+                                    atendimento.ministerio && 'Ministério',
+                                    atendimento.roupas && 'Roupas'
+                                  ].filter(Boolean)
+                                  return (
+                                    <Table.Row key={atendimento.id}>
+                                      <Table.Cell whiteSpace="nowrap">
+                                        {formatDate(atendimento.date)}
+                                      </Table.Cell>
+                                      <Table.Cell>#{atendimento.reunionId}</Table.Cell>
+                                      <Table.Cell textAlign="end" whiteSpace="nowrap">
+                                        {currency.format(atendimento.value ?? 0)}
+                                      </Table.Cell>
+                                      <Table.Cell textAlign="end" whiteSpace="nowrap">
+                                        {currency.format(atendimento.cardValue ?? 0)}
+                                      </Table.Cell>
+                                      <Table.Cell textAlign="end" whiteSpace="nowrap">
+                                        {currency.format(atendimento.clothesValue ?? 0)}
+                                      </Table.Cell>
+                                      <Table.Cell textAlign="end">
+                                        {atendimento.foodBasketQuantity ?? 0}
+                                      </Table.Cell>
+                                      <Table.Cell>
+                                        <Badge colorPalette={deliveryColors[status]}>
+                                          {deliveryLabels[status]}
+                                        </Badge>
+                                      </Table.Cell>
+                                      <Table.Cell minW="180px" fontSize="xs">
+                                        {notes.join(' · ') || 'Sem observações'}
+                                      </Table.Cell>
+                                    </Table.Row>
+                                  )
+                                })}
+                              </Table.Body>
+                            </Table.Root>
+                          </Box>
+                        )}
+                      </Stack>
                     )}
-                  </Stack>
+                  </Box>
                 </Stack>
               )}
             </DialogBody>
 
-            <DialogFooter borderTop="1px solid" borderColor="border" pt={3}>
-              {prontuario && (
-                <Button variant="outline" colorPalette="blue" size="sm" onClick={() => onEdit(prontuario)}>
-                  Editar Prontuário
-                </Button>
-              )}
-              <Button size="sm" onClick={onClose}>
+            <DialogFooter
+              borderTopWidth="1px"
+              borderColor="border"
+              px={{ base: 4, md: 6 }}
+              py={3}
+              flexShrink={0}
+              gap={2}
+            >
+              <Button variant="outline" onClick={onClose}>
                 Fechar
               </Button>
+              {record && !prontuario.isError && (
+                <Button colorPalette="blue" onClick={() => onEdit(record)}>
+                  <FiEdit />
+                  Editar prontuário
+                </Button>
+              )}
             </DialogFooter>
           </DialogContent>
         </DialogPositioner>

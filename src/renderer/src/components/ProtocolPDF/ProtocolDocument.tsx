@@ -1,10 +1,15 @@
 import React from 'react'
-import { Page, Text, View, Document, StyleSheet, Font, Image } from '@react-pdf/renderer'
+import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import logoPDF from '../../assets/logo-pdf.png'
+import {
+  getProtocolLayout,
+  PROTOCOL_BODY,
+  PROTOCOL_PAGE,
+  wrapProtocolHeading
+} from './protocolLayout'
 
-// Interfaces (simplified based on what we need)
 interface RecordType {
   id: number
   prontuarioId: number
@@ -37,119 +42,76 @@ interface ProtocolDocumentProps {
   institutionName?: string
 }
 
-// Create styles
 const styles = StyleSheet.create({
   page: {
-    flexDirection: 'column',
+    height: PROTOCOL_PAGE.height,
+    minHeight: PROTOCOL_PAGE.height,
     backgroundColor: '#FFFFFF',
-    padding: '16px 24px',
+    color: '#222222',
+    paddingTop: PROTOCOL_PAGE.margin,
+    paddingHorizontal: PROTOCOL_PAGE.margin,
+    paddingBottom: PROTOCOL_PAGE.bottomMargin,
     fontFamily: 'Helvetica'
   },
   header: {
-    marginBottom: 5,
+    height: PROTOCOL_PAGE.headerHeight,
+    marginBottom: PROTOCOL_PAGE.headerGap,
     borderBottomWidth: 1,
-    borderBottomColor: '#000',
-    paddingBottom: 5,
+    borderBottomColor: '#222222'
+  },
+  headerMain: {
+    flexDirection: 'row',
     alignItems: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    position: 'relative',
-    minHeight: 65
+    gap: 14
   },
-  logo: {
-    width: 60,
-    height: 60,
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    objectFit: 'contain'
-  },
-  institution: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    marginBottom: 2
-  },
-  title: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    marginBottom: 2
-  },
-  date: {
-    fontSize: 8,
-    color: '#333'
-  },
+  logo: { width: 50, height: 46, objectFit: 'contain' },
+  headerText: { flex: 1 },
+  institution: { fontSize: 9, marginBottom: 5 },
+  title: { fontSize: 16, fontFamily: 'Helvetica-Bold' },
+  date: { fontSize: 10, textAlign: 'right' },
   legend: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 5,
-    gap: 10
+    gap: 16,
+    marginTop: 12,
+    fontSize: 7.5,
+    color: '#444444'
   },
-  legendItem: {
-    fontSize: 7,
-    color: '#333'
+  grid: { height: PROTOCOL_BODY.height },
+  gridRow: { flexDirection: 'row', alignItems: 'flex-start', flexShrink: 0 },
+  group: { borderWidth: 0.5, borderColor: '#BBBBBB', flexShrink: 0 },
+  groupHeader: {
+    backgroundColor: '#F2F2F2',
+    fontFamily: 'Helvetica-Bold',
+    lineHeight: 1.2
   },
-  body: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 4
-  },
-  unityColumn: {
-    width: '9%', // Fits ~10-11 columns in landscape
-    marginBottom: 4,
-    paddingRight: 2
-  },
-  unityHeader: {
-    fontSize: 8,
-    fontWeight: 'bold',
-    marginBottom: 3,
-    backgroundColor: '#F0F0F0',
-    padding: 2,
-    textAlign: 'center'
-  },
-  recordBlock: {
-    marginBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: '#DDD',
-    borderStyle: 'dashed',
-    paddingBottom: 2
-  },
-  recordInfo: {
-    fontSize: 8,
-    marginBottom: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap'
-  },
-  prontuarioText: {
-    fontSize: 11, // Increased size for visibility
-    fontWeight: 'bold'
-  },
-  tags: {
-    fontSize: 7,
-    marginLeft: 2,
-    fontWeight: 'bold'
-  },
-  dashedLine: {
-    marginTop: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#000',
-    borderStyle: 'dashed'
-  },
-  label: {
-    fontSize: 6,
-    color: '#666',
-    marginTop: 1
-  },
+  record: { borderTopWidth: 0.5, borderTopColor: '#D5D5D5' },
+  recordInfo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  prontuario: { fontFamily: 'Helvetica-Bold', lineHeight: 1 },
+  tags: { fontFamily: 'Helvetica-Bold', color: '#444444', lineHeight: 1 },
+  dateField: { flexDirection: 'row', alignItems: 'flex-end' },
+  writingLine: { borderBottomWidth: 0.5, borderBottomColor: '#666666' },
+  fieldLabel: { color: '#444444', lineHeight: 1 },
+  empty: { fontSize: 11, color: '#444444', textAlign: 'center', marginTop: 32 },
   footer: {
     position: 'absolute',
-    bottom: 10,
-    left: 10,
-    right: 10,
-    textAlign: 'center',
-    fontSize: 8,
-    color: 'grey'
+    bottom: 15,
+    left: PROTOCOL_PAGE.margin,
+    right: PROTOCOL_PAGE.margin,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    fontSize: 7,
+    color: '#444444'
   }
 })
+
+const getTags = (record: RecordType) => {
+  const tags: string[] = []
+  if (record.ministerio) tags.push('A')
+  if (record.roupas) tags.push('R')
+  if (record.cestas > 0) tags.push('C')
+  if (record.valorTotalAprovado || record.labels.includes('Valor total aprovado')) tags.push('T')
+  return tags.join(' ')
+}
 
 export const ProtocolDocument: React.FC<ProtocolDocumentProps> = ({
   records,
@@ -158,141 +120,141 @@ export const ProtocolDocument: React.FC<ProtocolDocumentProps> = ({
   date,
   institutionName = 'Congregação Cristã no Brasil - Obra da Piedade'
 }) => {
-  // Group records by Unity
-  const groupedRecords = React.useMemo(() => {
+  const layout = React.useMemo(() => {
+    const prontuarioMap = new Map(prontuarios.map((prontuario) => [prontuario.id, prontuario]))
+    const unityMap = new Map(unities.map((unity) => [unity.id, unity.name]))
     const groups: Record<number, RecordType[]> = {}
 
     records.forEach((record) => {
-      // Find unity for this record
-      const prontuario = prontuarios.find((p) => p.id === record.prontuarioId)
-      const unityId = prontuario?.unityId
-
-      if (unityId) {
-        if (!groups[unityId]) groups[unityId] = []
-        groups[unityId].push(record)
-      } else {
-        if (!groups[-1]) groups[-1] = []
-        groups[-1].push(record)
-      }
+      const unityId = prontuarioMap.get(record.prontuarioId)?.unityId || -1
+      if (!groups[unityId]) groups[unityId] = []
+      groups[unityId].push(record)
     })
 
-    return groups
-  }, [records, prontuarios])
+    return getProtocolLayout(
+      Object.entries(groups).map(([key, items]) => ({
+        key,
+        name: key === '-1' ? 'Outros / Sem Unidade' : unityMap.get(Number(key)) || 'Desconhecida',
+        records: items
+      }))
+    )
+  }, [records, prontuarios, unities])
 
-  const getUnityName = (id: number) => {
-    if (id === -1) return 'Outros / Sem Unidade'
-    return unities.find((u) => u.id === id)?.name || 'Desconhecida'
-  }
-
-  const chunkedColumns = React.useMemo(() => {
-    const columns: Array<{
-      key: string
-      unityId: number
-      unityName: string
-      records: RecordType[]
-    }> = []
-
-    const chunkSize = 7
-
-    Object.entries(groupedRecords).forEach(([unityIdStr, unityRecords]) => {
-      const unityId = Number(unityIdStr)
-      const name = getUnityName(unityId)
-      const totalRecords = unityRecords.length
-
-      if (totalRecords === 0) return
-
-      const chunks: RecordType[][] = []
-      for (let i = 0; i < totalRecords; i += chunkSize) {
-        chunks.push(unityRecords.slice(i, i + chunkSize))
-      }
-
-      chunks.forEach((chunkRecords, chunkIndex) => {
-        let displayName = name
-        if (chunks.length > 1) {
-          displayName = `${name} (${chunkIndex + 1}/${chunks.length})`
-        }
-        columns.push({
-          key: `${unityId}-${chunkIndex}`,
-          unityId,
-          unityName: displayName,
-          records: chunkRecords
-        })
-      })
-    })
-
-    return columns
-  }, [groupedRecords, unities])
-
-  const getTags = (record: RecordType) => {
-    const tags: string[] = []
-    if (record.ministerio) tags.push('A')
-    if (record.roupas) tags.push('R')
-    if (record.cestas > 0) tags.push('C')
-    if (record.valorTotalAprovado || record.labels.includes('Valor total aprovado')) tags.push('T')
-
-    return tags.join(' ')
-  }
-
-  // Format date
-  const formattedDate = date
-    ? format(parseISO(date), "d 'de' MMMM 'de' yyyy", { locale: ptBR })
-    : format(new Date(), "d 'de' MMMM 'de' yyyy", { locale: ptBR })
-
-  const docTitle = `Protocolo_${
-    date ? format(parseISO(date), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd')
-  }`
+  const scale = layout.scale
+  const gridRows = Array.from({ length: layout.rows }, (_, index) =>
+    layout.chunks.slice(index * layout.columns, (index + 1) * layout.columns)
+  )
+  const reunionDate = date ? parseISO(date) : new Date()
+  const formattedDate = format(reunionDate, "d 'de' MMMM 'de' yyyy", { locale: ptBR })
+  const docTitle = `Protocolo_${format(reunionDate, 'yyyy-MM-dd')}`
 
   return (
-    <Document title={docTitle}>
-      <Page size="A4" orientation="landscape" style={styles.page}>
+    <Document title={docTitle} language="pt-BR">
+      {/* The entire grid is sized to this sheet; never paginate or omit records. */}
+      <Page size="A4" orientation="landscape" style={styles.page} wrap={false}>
         <View style={styles.header}>
-          <Image src={logoPDF} style={styles.logo} />
-          <Text style={styles.institution}>{institutionName}</Text>
-          <Text style={styles.title}>Protocolo da Reunião</Text>
-          <Text style={styles.date}>{formattedDate}</Text>
+          <View style={styles.headerMain}>
+            <Image src={logoPDF} style={styles.logo} />
+            <View style={styles.headerText}>
+              <Text style={styles.institution}>{institutionName}</Text>
+              <Text style={styles.title}>Protocolo da Reunião</Text>
+            </View>
+            <Text style={styles.date}>{formattedDate}</Text>
+          </View>
           <View style={styles.legend}>
-            <Text style={styles.legendItem}>C: Cesta</Text>
-            <Text style={styles.legendItem}>T: Total Aprovado</Text>
-            <Text style={styles.legendItem}>A: Ministério</Text>
-            <Text style={styles.legendItem}>R: Roupas</Text>
+            <Text>C: Cesta</Text>
+            <Text>T: Total Aprovado</Text>
+            <Text>A: Ministério</Text>
+            <Text>R: Roupas</Text>
           </View>
         </View>
 
-        <View style={styles.body}>
-          {chunkedColumns.map((col) => {
-            return (
-              <View key={col.key} style={styles.unityColumn} wrap={false}>
-                <Text style={styles.unityHeader}>{col.unityName}</Text>
-                {col.records.map((record) => (
-                  <View key={record.id} style={styles.recordBlock} wrap={false}>
-                    <View style={styles.recordInfo}>
-                      <Text style={styles.prontuarioText}>{record.prontuarioNumber}</Text>
-                      <Text style={styles.tags}>{getTags(record)}</Text>
+        {records.length === 0 ? (
+          <Text style={styles.empty}>Nenhum atendimento registrado nesta reunião</Text>
+        ) : (
+          <View style={styles.grid}>
+            {gridRows.map((row, rowIndex) => (
+              <View
+                key={rowIndex}
+                style={[
+                  styles.gridRow,
+                  {
+                    height: layout.rowHeight,
+                    gap: layout.columnGap,
+                    marginBottom: rowIndex < gridRows.length - 1 ? layout.rowGap : 0
+                  }
+                ]}
+              >
+                {row.map((group) => {
+                  const heading = wrapProtocolHeading(
+                    group.name,
+                    layout.columnWidth - 12 * scale,
+                    9 * scale
+                  ).join('\n')
+                  return (
+                    <View
+                      key={group.key}
+                      style={[
+                        styles.group,
+                        { width: layout.columnWidth, borderWidth: 0.5 * scale }
+                      ]}
+                    >
+                      <Text
+                        hyphenationCallback={(word) => [word]}
+                        style={[styles.groupHeader, { fontSize: 9 * scale, padding: 6 * scale }]}
+                      >
+                        {heading}
+                      </Text>
+                      {group.records.map((record) => (
+                        <View
+                          key={record.id}
+                          style={[
+                            styles.record,
+                            { height: 66 * scale, padding: 6 * scale, borderTopWidth: 0.5 * scale }
+                          ]}
+                        >
+                          <View style={[styles.recordInfo, { height: 14 * scale }]}>
+                            <Text style={[styles.prontuario, { fontSize: 13 * scale }]}>
+                              {record.prontuarioNumber}
+                            </Text>
+                            <Text style={[styles.tags, { fontSize: 7 * scale }]}>
+                              {getTags(record)}
+                            </Text>
+                          </View>
+                          <View
+                            style={[
+                              styles.dateField,
+                              { marginTop: 3 * scale, gap: 4 * scale, height: 10 * scale }
+                            ]}
+                          >
+                            <Text style={[styles.fieldLabel, { fontSize: 7 * scale }]}>Data:</Text>
+                            <View style={[styles.writingLine, { flex: 1 }]} />
+                          </View>
+                          <View style={[styles.writingLine, { height: 17 * scale }]} />
+                          <Text
+                            style={[
+                              styles.fieldLabel,
+                              { fontSize: 7 * scale, marginTop: 2 * scale }
+                            ]}
+                          >
+                            Assinatura
+                          </Text>
+                        </View>
+                      ))}
                     </View>
-
-                    {/* Date Line */}
-                    <View style={{ marginTop: 2 }}>
-                      <Text style={{ fontSize: 6 }}>Data:</Text>
-                      <View style={styles.dashedLine} />
-                    </View>
-
-                    {/* Signature Line */}
-                    <View style={{ marginTop: 4 }}>
-                      <Text style={{ fontSize: 6 }}>Assinatura:</Text>
-                      <View style={styles.dashedLine} />
-                    </View>
-                  </View>
-                ))}
+                  )
+                })}
               </View>
-            )
-          })}
-        </View>
+            ))}
+          </View>
+        )}
 
-        <Text
-          style={styles.footer}
-          render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
-          fixed
-        />
+        <View style={styles.footer}>
+          <Text>
+            {records.length} {records.length === 1 ? 'atendimento' : 'atendimentos'}
+          </Text>
+          <Text>1 / 1</Text>
+        </View>
       </Page>
     </Document>
   )

@@ -7,6 +7,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { usePaginatedList } from './usePaginatedList'
 import { getUnitiesPage } from '../services/unityService'
 import { getProntuariosPage } from '../services/prontuarioService'
+import type { ProntuarioFilters } from '../services/prontuarioService'
 import { getReunionsPage } from '../services/reunionService'
 import { useUnities } from './unity/useUnities'
 import { useProntuarios } from './prontuario/useProntuarios'
@@ -111,6 +112,39 @@ describe('listas paginadas', () => {
       request: { page: 1, pageSize: 50, search: 'última' },
       filters: { status: 'finished' }
     })
+  })
+
+  it('combina filtros de prontuários com a busca e reinicia a paginação ao alterá-los', async () => {
+    const { wrapper } = setup()
+    const { result, rerender } = renderHook(
+      ({ filters }: { filters: ProntuarioFilters }) =>
+        usePaginatedList({
+          queryKey: ['prontuarios', 'page', filters],
+          search: '106',
+          queryFn: (request) => getProntuariosPage(request, filters)
+        }),
+      { wrapper, initialProps: { filters: { status: 'active', hasPendingDelivery: true } } }
+    )
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    act(() => result.current.pagination.onPageChange(3))
+    await waitFor(() => expect(result.current.items[0]?.id).toBe(3))
+    for (const filters of [
+      { status: 'inactive', hasPendingDelivery: true },
+      { status: 'inactive', hasPendingDelivery: false },
+      {}
+    ] satisfies ProntuarioFilters[]) {
+      vi.mocked(invoke).mockClear()
+      rerender({ filters })
+      await waitFor(() => expect(result.current.isSuccess).toBe(true))
+      expect(result.current.pagination.page).toBe(1)
+      expect(invoke).toHaveBeenCalledTimes(1)
+      expect(invoke).toHaveBeenLastCalledWith('prontuario_get_page', {
+        request: { page: 1, pageSize: 25, search: '106' },
+        filters
+      })
+      act(() => result.current.pagination.onPageChange(2))
+      await waitFor(() => expect(result.current.items[0]?.id).toBe(2))
+    }
   })
 
   it('ajusta a página após exclusão e invalidação da listagem', async () => {

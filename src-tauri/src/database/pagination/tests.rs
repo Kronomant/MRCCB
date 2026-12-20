@@ -36,7 +36,7 @@ fn pages_are_bounded_ordered_and_full_apis_remain_complete() {
         let mut ids = Vec::new();
         for page in 1..=(63 + size - 1) / size {
             let units = get_unities_page(&conn, request(page, size, "")).unwrap();
-            let files = get_prontuarios_page(&conn, request(page, size, "")).unwrap();
+            let files = get_prontuarios_page(&conn, request(page, size, ""), None).unwrap();
             let meetings = get_reunions_page(&conn, request(page, size, ""), None).unwrap();
             assert_eq!((units.total, files.total, meetings.total), (63, 63, 63));
             assert_eq!(units.page, page);
@@ -85,7 +85,7 @@ fn search_finds_later_items_and_preserves_unicode_and_literal_characters() {
     conn.execute("UPDATE prontuarios SET number = 9000 WHERE id = 63", [])
         .unwrap();
     for search in ["63", "9000"] {
-        let files = get_prontuarios_page(&conn, request(1, 25, search)).unwrap();
+        let files = get_prontuarios_page(&conn, request(1, 25, search), None).unwrap();
         assert_eq!(files.total, 1);
         assert_eq!(files.items[0].id, Some(63));
     }
@@ -101,17 +101,77 @@ fn pending_search_uses_the_same_delivery_rules_as_full_list() {
         VALUES (62, 1, '2026-11-12', 0), (61, 1, '2026-11-12', 1);",
     )
     .unwrap();
-    let pending = get_prontuarios_page(&conn, request(1, 10, " PEND ")).unwrap();
+    let pending = get_prontuarios_page(&conn, request(1, 10, " PEND "), None).unwrap();
     assert_eq!(pending.total, 1);
     assert_eq!(pending.items[0].id, Some(63));
     assert_eq!(pending.items[0].has_pending_delivery, Some(true));
-    let current = get_prontuarios_page(&conn, request(1, 25, "em dia")).unwrap();
+    let current = get_prontuarios_page(&conn, request(1, 25, "em dia"), None).unwrap();
     assert_eq!(current.total, 62);
     assert_eq!(current.items.len(), 25);
     assert!(current
         .items
         .iter()
         .all(|p| p.has_pending_delivery == Some(false)));
+}
+
+#[test]
+fn prontuario_filters_apply_before_pagination_and_combine_with_search() {
+    let conn = database();
+    conn.execute_batch(
+        "UPDATE prontuarios SET status = CASE WHEN id % 2 = 0 THEN 'inactive' ELSE 'active' END;
+         INSERT INTO prontuario_delivery_status (prontuarioId, reunionId, status)
+         SELECT id, 1, 'pendente' FROM prontuarios WHERE id > 30;",
+    )
+    .unwrap();
+    let filters = |status: Option<&str>, pending| {
+        Some(ProntuarioFilters {
+            status: status.map(String::from),
+            has_pending_delivery: pending,
+        })
+    };
+    for status in [None, Some("active"), Some("inactive")] {
+        for pending in [None, Some(true), Some(false)] {
+            let expected: Vec<_> = get_all_prontuarios(&conn)
+                .unwrap()
+                .into_iter()
+                .filter(|p| status.is_none_or(|s| p.status == s))
+                .filter(|p| pending.is_none_or(|value| p.has_pending_delivery == Some(value)))
+                .map(|p| p.id)
+                .collect();
+            let mut ids = Vec::new();
+            for page in 1..=(expected.len() as i64 + 9) / 10 {
+                let result = get_prontuarios_page(
+                    &conn,
+                    request(page, 10, ""),
+                    filters(status, pending),
+                )
+                .unwrap();
+                assert_eq!(result.total, expected.len() as i64);
+                assert_eq!(result.page, page);
+                assert!(result.items.len() <= 10);
+                ids.extend(result.items.iter().map(|p| p.id));
+            }
+            assert_eq!(ids, expected);
+        }
+    }
+    let found = get_prontuarios_page(
+        &conn,
+        request(99, 10, "106"),
+        filters(Some("active"), Some(true)),
+    )
+    .unwrap();
+    assert_eq!((found.total, found.page), (2, 1));
+    assert_eq!(
+        found.items.iter().map(|p| p.id).collect::<Vec<_>>(),
+        vec![Some(61), Some(63)]
+    );
+    let empty = get_prontuarios_page(
+        &conn,
+        request(2, 10, "em dia"),
+        filters(Some("active"), Some(true)),
+    )
+    .unwrap();
+    assert_eq!((empty.total, empty.page, empty.items.len()), (0, 1, 0));
 }
 
 #[test]
@@ -163,7 +223,7 @@ fn empty_search_results_and_deleted_last_page_resolve_to_valid_pages() {
         .unwrap();
     let units = get_unities_page(&conn, request(i64::MAX, 25, "")).unwrap();
     assert_eq!((units.total, units.page, units.items.len()), (50, 2, 25));
-    let files = get_prontuarios_page(&conn, request(99, 25, "")).unwrap();
+    let files = get_prontuarios_page(&conn, request(99, 25, ""), None).unwrap();
     let meetings = get_reunions_page(&conn, request(99, 25, ""), None).unwrap();
     assert_eq!((files.page, meetings.page), (3, 3));
 }
@@ -173,7 +233,7 @@ fn invalid_pagination_is_rejected() {
     let conn = database();
     for (page, size) in [(0, 25), (-1, 25), (1, 0), (1, 1000)] {
         assert!(get_unities_page(&conn, request(page, size, "")).is_err());
-        assert!(get_prontuarios_page(&conn, request(page, size, "")).is_err());
+        assert!(get_prontuarios_page(&conn, request(page, size, ""), None).is_err());
         assert!(get_reunions_page(&conn, request(page, size, ""), None).is_err());
     }
 }
